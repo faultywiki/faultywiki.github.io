@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Faulty Wiki — Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f6f6; --surface: #ffffff; --panel: #eaecf0;
+      --border: #c8ccd1; --border-light: #e0e2e6;
+      --text: #202122; --muted: #54595d; --link: #0645ad;
+      --btn-bg: #f8f9fa; --btn-active: #e2e4e8; --accent-dark: #2c2f33;
+      --ok: #16a34a; --warn: #d97706; --info: #2563eb; --danger: #dc2626;
+    }
+    body.dark {
+      --bg: #141517; --surface: #1e2023; --panel: #272a2f;
+      --border: #3a3f46; --border-light: #2e3238;
+      --text: #e6e8ec; --muted: #9aa0a6; --link: #7ab3ff;
+      --btn-bg: #272a2f; --btn-active: #343840; --accent-dark: #e6e8ec;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: 'Source Sans 3', system-ui, sans-serif;
+      background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.55;
+    }
+    header.topbar {
+      position: fixed; top: 0; left: 0; right: 0; height: 54px;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 20px; z-index: 60;
+    }
+    .brand {
+      font-size: 1.15rem; font-weight: 900; color: var(--text);
+      text-decoration: none; text-transform: uppercase; letter-spacing: 0.4px;
+    }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    .btn {
+      background: var(--btn-bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 3px; padding: 5px 11px; font-weight: 600; font-size: 0.85rem;
+      font-family: inherit; cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { background: var(--btn-active); }
+    .btn-primary { background: var(--accent-dark); color: var(--surface); border-color: var(--accent-dark); }
+    .btn-ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .btn-danger { background: transparent; color: var(--danger); border-color: var(--danger); }
+
+    main {
+      max-width: 1020px; margin: 72px auto 48px auto; background: var(--surface);
+      border: 1px solid var(--border-light); padding: 28px 32px; min-height: calc(100vh - 120px);
+    }
+
+    .login-box {
+      max-width: 340px; margin: 80px auto; text-align: center;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .login-box input {
+      padding: 9px 12px; background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); font-family: inherit; font-size: 0.95rem;
+    }
+
+    /* Status Overview Table */
+    .status-section { margin-bottom: 24px; }
+    .status-header {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 10px;
+    }
+    .status-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    .status-table th, .status-table td {
+      border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: middle;
+    }
+    .status-table th { background: var(--panel); font-weight: 700; }
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 99px;
+      font-size: 0.78rem; font-weight: 700; color: #fff;
+    }
+    .pill-ok { background: var(--ok); }
+    .pill-warn { background: var(--warn); }
+    .pill-info { background: var(--info); }
+
+    .editor-meta { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
+    .editor-meta input, .editor-meta select {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 3px; padding: 6px 10px; font-family: inherit; font-size: 0.9rem;
+    }
+    .ve-toolbar {
+      display: flex; flex-wrap: wrap; gap: 4px; background: var(--panel);
+      border: 1px solid var(--border); border-bottom: none; padding: 7px;
+      position: sticky; top: 54px; z-index: 20;
+    }
+    .ve-toolbar button {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 2px; padding: 4px 8px; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; font-family: inherit; user-select: none;
+    }
+    #ve-editor {
+      min-height: 320px; border: 1px solid var(--border);
+      padding: 16px; outline: none; background: var(--surface);
+    }
+    .content table { border-collapse: collapse; width: 100%; margin: 14px 0; }
+    .content th, .content td { border: 1px solid var(--border); padding: 7px 11px; text-align: left; }
+    .content th { background: var(--panel); }
+    .content img { max-width: 100%; height: auto; }
+    .wiki-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 14px 0; }
+    .wiki-grid-cell { border: 1px solid var(--border); background: var(--bg); padding: 12px; text-align: center; }
+
+    .editor-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+    .status-msg { font-size: 0.86rem; color: var(--muted); margin-left: auto; }
+
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      align-items: center; justify-content: center; padding: 16px; z-index: 150;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 20px; width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .modal-box input, .modal-box select {
+      width: 100%; padding: 7px 10px; background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); font-family: inherit; font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html">Faulty Wiki — Admin</a>
+  <div class="topbar-right">
+    <button class="btn" id="gh-btn" style="display:none;" onclick="openGhModal()">GitHub API</button>
+    <button class="btn" id="logout-btn" style="display:none;" onclick="doLogout()">Sign Out</button>
+    <button class="btn" onclick="toggleTheme()" id="theme-btn">Dark</button>
+    <a class="btn" href="index.html">Back to Wiki</a>
+  </div>
+</header>
+
+<main>
+  <!-- Firebase Auth Login -->
+  <div class="login-box" id="login-screen">
+    <h2>Admin Sign In</h2>
+    <input type="email" id="login-email" placeholder="Admin email" />
+    <input type="password" id="login-password" placeholder="Password" onkeydown="if(event.key==='Enter') doLogin()" />
+    <div id="login-error" style="color:var(--danger); font-size:0.86rem; display:none;"></div>
+    <button class="btn btn-primary" onclick="doLogin()">Sign In</button>
+  </div>
+
+  <!-- Admin Panel -->
+  <div id="admin-panel" style="display:none;">
+    <!-- Pages Status Table -->
+    <section class="status-section">
+      <div class="status-header">
+        <h2 style="margin:0;">Pages Status</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn" onclick="checkGitHubHtmlStatus()">Check GitHub HTML</button>
+          <button class="btn" onclick="openNewPageModal()">+ New Page</button>
+        </div>
+      </div>
+      <table class="status-table">
+        <thead>
+          <tr>
+            <th>Page Path</th>
+            <th>Title</th>
+            <th>Status</th>
+            <th>HTML File</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="status-tbody">
+          <tr><td colspan="5" style="color:var(--muted);">Loading...</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <hr style="border:none; border-top:1px solid var(--border-light); margin:24px 0;">
+
+    <!-- Editor -->
+    <section>
+      <div class="editor-meta">
+        <input type="text" id="edit-path" placeholder="Path (e.g. fruitforager/fruits)" style="width:220px;" />
+        <input type="text" id="edit-title" placeholder="Page Title" style="flex:1; min-width:160px;" />
+        <select id="edit-game">
+          <option value="all">General</option>
+          <option value="fruitforager">Fruit Forager</option>
+          <option value="fatalfloors">Fatal Floors</option>
+          <option value="voxelia">Voxelia</option>
+        </select>
+      </div>
+
+      <div class="ve-toolbar">
+        <button type="button" onclick="fmt('bold')"><b>B</b></button>
+        <button type="button" onclick="fmt('italic')"><i>I</i></button>
+        <button type="button" onclick="fmt('underline')"><u>U</u></button>
+        <button type="button" onclick="fmtBlock('H2')">H2</button>
+        <button type="button" onclick="fmtBlock('H3')">H3</button>
+        <button type="button" onclick="fmtBlock('P')">Normal</button>
+        <button type="button" onclick="fmt('insertUnorderedList')">• List</button>
+        <button type="button" onclick="insertLink()">Link</button>
+        <button type="button" onclick="insertTable()">Table</button>
+        <button type="button" onclick="insertGrid()">Grid</button>
+      </div>
+
+      <div id="ve-editor" class="content" contenteditable="true"></div>
+
+      <div class="editor-actions">
+        <button class="btn btn-ok" onclick="saveAndPublish()">Save &amp; Publish HTML</button>
+        <button class="btn btn-danger" onclick="deleteCurrentPage()">Delete Page</button>
+        <span class="status-msg" id="editor-status">Ready.</span>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- GitHub API Modal -->
+<div class="modal" id="gh-modal">
+  <div class="modal-box">
+    <h3>GitHub API Settings</h3>
+    <input type="text" id="gh-owner" placeholder="GitHub username" />
+    <input type="text" id="gh-repo" placeholder="Repo name (e.g. faultywiki.github.io)" />
+    <input type="text" id="gh-branch" placeholder="Branch (main)" value="main" />
+    <input type="password" id="gh-token" placeholder="Personal Access Token (ghp_...)" />
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button class="btn" onclick="closeGhModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveGhSettings()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- New Page Modal -->
+<div class="modal" id="new-page-modal">
+  <div class="modal-box">
+    <h3>Create New Page</h3>
+    <select id="new-game">
+      <option value="fruitforager">Fruit Forager</option>
+      <option value="fatalfloors">Fatal Floors</option>
+      <option value="voxelia">Voxelia</option>
+    </select>
+    <input type="text" id="new-slug" placeholder="Slug (e.g. tickets)" />
+    <input type="text" id="new-title" placeholder="Title (e.g. Tickets)" />
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button class="btn" onclick="closeNewPageModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="createNewPage()">Create</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getDatabase, ref, set, remove, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+const firebaseConfig = {
+  // Вставь свой apiKey из Firebase Project Settings -> General -> Web API Key
+  databaseURL: "https://maxdimacookie-default-rtdb.europe-west1.firebasedatabase.app"
+};
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const auth = getAuth(app);
+const wikiRef = ref(db, "wiki_pages");
+const pendingRef = ref(db, "wiki_pending");
+
+const GAME_NAMES = { all: "Faulty Wiki", fruitforager: "Fruit Forager", fatalfloors: "Fatal Floors", voxelia: "Voxelia" };
+const toKey = (p) => p.replace(/\//g, "__");
+const fromKey = (k) => k.replace(/__/g, "/");
+const htmlFileFor = (p) => p === "home" ? "index.html" : (["fruitforager","fatalfloors","voxelia"].includes(p) ? `${p}/index.html` : `${p}.html`);
+
+let pages = {};
+let pending = {};
+let htmlExistsMap = {};
+let activePendingId = null;
+
+/* Theme */
+function applyTheme(dark) {
+  document.body.classList.toggle("dark", dark);
+  document.getElementById("theme-btn").textContent = dark ? "Light" : "Dark";
+}
+window.toggleTheme = () => {
+  const dark = !document.body.classList.contains("dark");
+  localStorage.setItem("faulty_wiki_theme", dark ? "dark" : "light");
+  applyTheme(dark);
+};
+applyTheme(localStorage.getItem("faulty_wiki_theme") === "dark");
+
+/* Auth */
+onAuthStateChanged(auth, (user) => {
+  const loggedIn = !!user;
+  document.getElementById("login-screen").style.display = loggedIn ? "none" : "flex";
+  document.getElementById("admin-panel").style.display = loggedIn ? "block" : "none";
+  document.getElementById("gh-btn").style.display = loggedIn ? "inline-block" : "none";
+  document.getElementById("logout-btn").style.display = loggedIn ? "inline-block" : "none";
+  if (loggedIn) {
+    onValue(wikiRef, (snap) => {
+      pages = {};
+      if (snap.exists()) Object.entries(snap.val()).forEach(([k, v]) => { pages[fromKey(k)] = v; });
+      renderStatusTable();
+      if (!document.getElementById("edit-path").value) {
+        const hashP = location.hash.replace(/^#\/?/, "").replace(/\/+$/, "") || "home";
+        if (pages[hashP]) loadIntoEditor(hashP);
+      }
+    });
+    onValue(pendingRef, (snap) => {
+      pending = snap.exists() ? snap.val() : {};
+      renderStatusTable();
+    });
+  }
+});
+
+window.doLogin = async () => {
+  const err = document.getElementById("login-error");
+  err.style.display = "none";
+  try {
+    await signInWithEmailAndPassword(auth, document.getElementById("login-email").value.trim(), document.getElementById("login-password").value);
+  } catch (e) {
+    err.textContent = e.message;
+    err.style.display = "block";
+  }
+};
+window.doLogout = () => signOut(auth);
+
+/* Render Status Table */
+function renderStatusTable() {
+  const tbody = document.getElementById("status-tbody");
+  const rows = [];
+
+  // 1. Existing Firebase pages (HTML vs No HTML)
+  Object.keys(pages).sort().forEach((path) => {
+    const p = pages[path];
+    const file = htmlFileFor(path);
+    const hasHtml = htmlExistsMap[path];
+    const badge = hasHtml
+      ? `<span class="pill pill-ok">HTML Published</span>`
+      : `<span class="pill pill-warn">No HTML</span>`;
+    rows.push(`
+      <tr>
+        <td><code>${path}</code></td>
+        <td>${p.title || path}</td>
+        <td>${badge}</td>
+        <td><code>${file}</code></td>
+        <td style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn" onclick="loadIntoEditor('${path}')">Edit</button>
+          ${!hasHtml ? `<button class="btn btn-ok" onclick="publishOnlyHtml('${path}')">Publish HTML</button>` : ""}
+        </td>
+      </tr>
+    `);
+  });
+
+  // 2. Pending submissions
+  Object.entries(pending).forEach(([id, item]) => {
+    rows.push(`
+      <tr>
+        <td><code>${item.path}</code></td>
+        <td>${item.title || item.path}</td>
+        <td><span class="pill pill-info">Pending</span></td>
+        <td><code>${htmlFileFor(item.path)}</code></td>
+        <td style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn" onclick="reviewPending('${id}')">Review</button>
+          <button class="btn btn-danger" onclick="rejectPending('${id}')">Reject</button>
+        </td>
+      </tr>
+    `);
+  });
+
+  tbody.innerHTML = rows.length ? rows.join("") : `<tr><td colspan="5" style="color:var(--muted);">No pages yet.</td></tr>`;
+}
+
+window.checkGitHubHtmlStatus = async () => {
+  const owner = localStorage.getItem("fw_gh_owner");
+  const repo = localStorage.getItem("fw_gh_repo");
+  const branch = localStorage.getItem("fw_gh_branch") || "main";
+  const token = localStorage.getItem("fw_gh_token");
+  const status = document.getElementById("editor-status");
+  if (!owner || !repo || !token) return alert("Set GitHub API settings first.");
+  status.textContent = "Checking GitHub HTML files...";
+  const headers = { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" };
+  for (const path of Object.keys(pages)) {
+    const file = htmlFileFor(path);
+    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${file}?ref=${branch}`, { headers });
+    htmlExistsMap[path] = res.ok;
+  }
+  renderStatusTable();
+  status.textContent = "GitHub HTML status updated.";
+};
+
+window.loadIntoEditor = (path) => {
+  activePendingId = null;
+  const p = pages[path] || { game: "all", title: path, content: "<p></p>" };
+  document.getElementById("edit-path").value = path;
+  document.getElementById("edit-title").value = p.title || path;
+  document.getElementById("edit-game").value = p.game || "all";
+  document.getElementById("ve-editor").innerHTML = p.content || "<p></p>";
+};
+
+window.reviewPending = (id) => {
+  const item = pending[id]; if (!item) return;
+  activePendingId = id;
+  document.getElementById("edit-path").value = item.path;
+  document.getElementById("edit-title").value = item.title || item.path;
+  document.getElementById("edit-game").value = item.game || "all";
+  document.getElementById("ve-editor").innerHTML = item.content || "<p></p>";
+  document.getElementById("editor-status").textContent = `Reviewing pending submission: ${item.path}`;
+};
+
+window.rejectPending = async (id) => {
+  await remove(ref(db, `wiki_pending/${id}`));
+  if (activePendingId === id) activePendingId = null;
+  document.getElementById("editor-status").textContent = "Submission rejected.";
+};
+
+function generateStaticHTML(path, data) {
+  const outContent = (data.content || "").replace(/href="#\/([^"]*)"/g, (_, p) => {
+    const clean = p.replace(/\/+$/, "");
+    if (!clean) return 'href="/index.html"';
+    if (GAME_NAMES[clean]) return `href="/${clean}/index.html"`;
+    return `href="/${clean}.html"`;
+  });
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${data.title} — Faulty Wiki</title>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    body { margin:0; font-family:'Source Sans 3',system-ui,sans-serif; background:#f6f6f6; color:#202122; line-height:1.55; }
+    main { max-width:960px; margin:24px auto; background:#fff; border:1px solid #e0e2e6; padding:28px 36px; }
+    table { border-collapse:collapse; width:100%; margin:14px 0; }
+    th, td { border:1px solid #c8ccd1; padding:7px 11px; text-align:left; }
+    th { background:#eaecf0; }
+    img { max-width:100%; height:auto; }
+    .wiki-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; }
+    .wiki-grid-cell { border:1px solid #c8ccd1; background:#f6f6f6; padding:12px; text-align:center; }
+  </style>
+</head>
+<body>
+  <main>
+    <p><a href="/index.html">Faulty Wiki</a> / ${path}</p>
+    <h1>${data.title}</h1>
+    <article>${outContent}</article>
+  </main>
+</body>
+</html>`;
+}
+
+async function pushHtmlToGitHub(path, data) {
+  const owner = localStorage.getItem("fw_gh_owner");
+  const repo = localStorage.getItem("fw_gh_repo");
+  const branch = localStorage.getItem("fw_gh_branch") || "main";
+  const token = localStorage.getItem("fw_gh_token");
+  if (!owner || !repo || !token) return { skipped: true };
+
+  const filePath = htmlFileFor(path);
+  const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`;
+  const headers = { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" };
+
+  let sha = undefined;
+  const check = await fetch(`${apiUrl}?ref=${branch}`, { headers });
+  if (check.ok) { const j = await check.json(); sha = j.sha; }
+
+  const html = generateStaticHTML(path, data);
+  const contentB64 = btoa(unescape(encodeURIComponent(html)));
+  const res = await fetch(apiUrl, {
+    method: "PUT", headers,
+    body: JSON.stringify({ message: `Update ${filePath}`, content: contentB64, branch, sha })
+  });
+  if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+  htmlExistsMap[path] = true;
+  return { filePath };
+}
+
+window.publishOnlyHtml = async (path) => {
+  const data = pages[path]; if (!data) return;
+  const status = document.getElementById("editor-status");
+  status.textContent = `Publishing HTML for ${path}...`;
+  try {
+    const res = await pushHtmlToGitHub(path, data);
+    if (res.skipped) return alert("Set GitHub API settings first.");
+    renderStatusTable();
+    status.textContent = `Published ${res.filePath} to GitHub!`;
+  } catch (e) {
+    status.textContent = "Error: " + e.message;
+  }
+};
+
+window.saveAndPublish = async () => {
+  const path = document.getElementById("edit-path").value.trim().replace(/^\/|\/$/g, "") || "home";
+  const data = {
+    game: document.getElementById("edit-game").value,
+    title: document.getElementById("edit-title").value.trim() || path,
+    content: document.getElementById("ve-editor").innerHTML
+  };
+  const status = document.getElementById("editor-status");
+  status.textContent = "Saving & publishing...";
+  try {
+    await set(ref(db, `wiki_pages/${toKey(path)}`), data);
+    if (activePendingId) {
+      await remove(ref(db, `wiki_pending/${activePendingId}`));
+      activePendingId = null;
+    }
+    const gh = await pushHtmlToGitHub(path, data);
+    renderStatusTable();
+    status.textContent = gh.skipped ? "Saved to Firebase (set GitHub API to push HTML)." : `Published ${gh.filePath}!`;
+  } catch (e) {
+    status.textContent = "Error: " + e.message;
+  }
+};
+
+window.deleteCurrentPage = async () => {
+  const path = document.getElementById("edit-path").value.trim();
+  if (!path || path === "home") return;
+  if (!confirm(`Delete "${path}"?`)) return;
+  await remove(ref(db, `wiki_pages/${toKey(path)}`));
+  delete htmlExistsMap[path];
+  document.getElementById("editor-status").textContent = "Page deleted.";
+};
+
+/* Modals */
+window.openGhModal = () => {
+  document.getElementById("gh-owner").value = localStorage.getItem("fw_gh_owner") || "";
+  document.getElementById("gh-repo").value = localStorage.getItem("fw_gh_repo") || "";
+  document.getElementById("gh-branch").value = localStorage.getItem("fw_gh_branch") || "main";
+  document.getElementById("gh-token").value = localStorage.getItem("fw_gh_token") || "";
+  document.getElementById("gh-modal").classList.add("open");
+};
+window.closeGhModal = () => document.getElementById("gh-modal").classList.remove("open");
+window.saveGhSettings = () => {
+  localStorage.setItem("fw_gh_owner", document.getElementById("gh-owner").value.trim());
+  localStorage.setItem("fw_gh_repo", document.getElementById("gh-repo").value.trim());
+  localStorage.setItem("fw_gh_branch", document.getElementById("gh-branch").value.trim() || "main");
+  localStorage.setItem("fw_gh_token", document.getElementById("gh-token").value.trim());
+  window.closeGhModal();
+  document.getElementById("editor-status").textContent = "GitHub API settings saved.";
+};
+
+window.openNewPageModal = () => {
+  document.getElementById("new-slug").value = ""; document.getElementById("new-title").value = "";
+  document.getElementById("new-page-modal").classList.add("open");
+};
+window.closeNewPageModal = () => document.getElementById("new-page-modal").classList.remove("open");
+window.createNewPage = () => {
+  const game = document.getElementById("new-game").value;
+  const slug = document.getElementById("new-slug").value.toLowerCase().trim().replace(/[^a-z0-9/_-]+/g, "-");
+  const title = document.getElementById("new-title").value.trim() || slug;
+  if (!slug) return;
+  document.getElementById("edit-path").value = `${game}/${slug}`;
+  document.getElementById("edit-game").value = game;
+  document.getElementById("edit-title").value = title;
+  document.getElementById("ve-editor").innerHTML = "<p>Write content here...</p>";
+  window.closeNewPageModal();
+};
+
+/* Formatting */
+window.fmt = (cmd, val = null) => { document.getElementById("ve-editor").focus(); document.execCommand(cmd, false, val); };
+window.fmtBlock = (tag) => { document.getElementById("ve-editor").focus(); document.execCommand("formatBlock", false, tag); };
+window.insertLink = () => { const url = prompt("Enter URL:", "#/"); if (url) window.fmt("createLink", url); };
+window.insertTable = () => {
+  const rows = Math.max(1, parseInt(prompt("Rows:", "3"), 10) || 3);
+  const cols = Math.max(1, parseInt(prompt("Columns:", "2"), 10) || 2);
+  let html = "<table><tr>";
+  for (let c = 0; c < cols; c++) html += `<th>Header ${c+1}</th>`;
+  html += "</tr>";
+  for (let r = 1; r < rows; r++) { html += "<tr>"; for (let c = 0; c < cols; c++) html += "<td>Cell</td>"; html += "</tr>"; }
+  window.fmt("insertHTML", html + "</table><p></p>");
+};
+window.insertGrid = () => {
+  const cells = Math.max(1, parseInt(prompt("Cells:", "3"), 10) || 3);
+  let html = `<div class="wiki-grid">`;
+  for (let i = 0; i < cells; i++) html += `<div class="wiki-grid-cell"><p>Cell ${i+1}</p></div>`;
+  window.fmt("insertHTML", html + `</div><p></p>`);
+};
+</script>
+</body>
+</html>
