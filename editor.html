@@ -75,15 +75,6 @@
       padding: 28px 36px; min-height: calc(100vh - 120px);
     }
 
-    .pw-screen {
-      max-width: 340px; margin: 80px auto; text-align: center;
-      display: flex; flex-direction: column; gap: 12px;
-    }
-    .pw-screen input {
-      padding: 9px 12px; background: var(--surface); color: var(--text);
-      border: 1px solid var(--border); font-family: inherit; font-size: 0.95rem;
-    }
-
     .editor-meta { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
     .editor-meta input, .editor-meta select {
       background: var(--surface); color: var(--text); border: 1px solid var(--border);
@@ -181,16 +172,7 @@
 </header>
 
 <main>
-  <!-- Password Gate -->
-  <div class="pw-screen" id="pw-screen">
-    <h2>Editor Access</h2>
-    <input type="password" id="pw-input" placeholder="Enter password" onkeydown="if(event.key==='Enter') checkPassword()" />
-    <div id="pw-error" style="color:#dc2626; font-size:0.88rem; display:none;">Incorrect password.</div>
-    <button class="btn btn-primary" onclick="checkPassword()">Unlock Editor</button>
-  </div>
-
-  <!-- Editor UI -->
-  <section id="editor-wrap" style="display:none;">
+  <section id="editor-wrap">
     <div class="editor-meta">
       <select id="page-select" onchange="selectPage(this.value)" style="min-width:190px;"></select>
       <input type="text" id="edit-title" placeholder="Page Title" style="flex:1; min-width:160px;" />
@@ -247,8 +229,7 @@
     </div>
 
     <div class="editor-actions">
-      <button class="btn btn-primary" onclick="savePage(true)">Save to server</button>
-      <button class="btn btn-danger" id="delete-btn" onclick="deletePage()">Delete Page</button>
+      <button class="btn btn-primary" onclick="submitPage()">Submit for review</button>
       <span class="status-msg" id="editor-status"></span>
     </div>
   </section>
@@ -273,18 +254,24 @@
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import { getDatabase, ref, set, get, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+import { getDatabase, ref, push, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
 const firebaseConfig = {
-  databaseURL: "https://maxdimacookie-default-rtdb.europe-west1.firebasedatabase.app"
+  apiKey: "AIzaSyAObSWW42-CwYsizBtuaIUUOLbZod3b_CE",
+  authDomain: "maxdimacookie.firebaseapp.com",
+  databaseURL: "https://maxdimacookie-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "maxdimacookie",
+  storageBucket: "maxdimacookie.firebasestorage.app",
+  messagingSenderId: "36671410344",
+  appId: "1:36671410344:web:a799647c937b88bb5c729d"
 };
+
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 const wikiRef = ref(db, "wiki_pages");
+const pendingRef = ref(db, "wiki_pending");
 
-const EDITOR_PASSWORD = "StellaCat";
 const GAME_NAMES = { all: "General", fruitforager: "Fruit Forager", fatalfloors: "Fatal Floors", voxelia: "Voxelia" };
-const toKey = (path) => path.replace(/\//g, "__");
 const fromKey = (key) => key.replace(/__/g, "/");
 
 let pages = {};
@@ -333,17 +320,6 @@ document.addEventListener("click", (e) => {
   }
 });
 
-/* Password Gate */
-window.checkPassword = async () => {
-  if (document.getElementById("pw-input").value === EDITOR_PASSWORD) {
-    document.getElementById("pw-screen").style.display = "none";
-    document.getElementById("editor-wrap").style.display = "block";
-    await loadPages();
-  } else {
-    document.getElementById("pw-error").style.display = "block";
-  }
-};
-
 async function loadPages() {
   document.getElementById("editor-status").textContent = "Loading pages...";
   try {
@@ -380,41 +356,27 @@ function loadCurrentIntoEditor() {
   document.getElementById("edit-title").value = page.title;
   document.getElementById("edit-game").value = page.game || "all";
   document.getElementById("ve-editor").innerHTML = page.content || "<p></p>";
-  document.getElementById("delete-btn").style.display = currentPath === "home" ? "none" : "inline-block";
   document.getElementById("translator-box").classList.remove("visible");
 }
 
-window.savePage = async () => {
+window.submitPage = async () => {
   if (selectedEl) { selectedEl.classList.remove("selected-el"); selectedEl = null; }
   const data = {
+    path: currentPath,
     game: document.getElementById("edit-game").value,
     title: document.getElementById("edit-title").value.trim() || currentPath,
-    content: document.getElementById("ve-editor").innerHTML
+    content: document.getElementById("ve-editor").innerHTML,
+    submittedAt: new Date().toISOString()
   };
-  pages[currentPath] = data;
+  pages[currentPath] = { game: data.game, title: data.title, content: data.content };
   const status = document.getElementById("editor-status");
-  status.textContent = "Saving to server...";
+  status.textContent = "Submitting for review...";
   try {
-    await set(ref(db, `wiki_pages/${toKey(currentPath)}`), data);
+    await push(pendingRef, data);
     renderPageSelect();
-    status.textContent = "Saved to server!";
+    status.textContent = "Sent for admin review!";
   } catch (e) {
-    status.textContent = "Server error: " + e.message;
-  }
-};
-
-window.deletePage = async () => {
-  if (currentPath === "home") return;
-  if (!confirm(`Delete "${pages[currentPath]?.title || currentPath}"?`)) return;
-  try {
-    await remove(ref(db, `wiki_pages/${toKey(currentPath)}`));
-    delete pages[currentPath];
-    currentPath = "home";
-    renderPageSelect();
-    loadCurrentIntoEditor();
-    document.getElementById("editor-status").textContent = "Page deleted.";
-  } catch (e) {
-    document.getElementById("editor-status").textContent = "Delete error: " + e.message;
+    status.textContent = "Error: " + e.message;
   }
 };
 
@@ -592,6 +554,8 @@ window.insertTranslation = () => {
   if (!out || out === "Translating...") return;
   window.fmt("insertHTML", `<p>${out}</p>`);
 };
+
+loadPages();
 </script>
 </body>
 </html>
