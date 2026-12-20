@@ -273,6 +273,7 @@ let pages = {};
 let pending = {};
 let htmlExistsMap = {};
 let activePendingId = null;
+let didAutoCheck = false;
 
 function getGhConfig() {
   return {
@@ -314,6 +315,10 @@ onAuthStateChanged(auth, (user) => {
       pages = {};
       if (snap.exists()) Object.entries(snap.val()).forEach(([k, v]) => { pages[fromKey(k)] = v; });
       renderStatusTable();
+      if (!didAutoCheck && getGhConfig().token) {
+        didAutoCheck = true;
+        window.checkGitHubHtmlStatus();
+      }
       if (!document.getElementById("edit-path").value) {
         const startP = getInitialPageParam();
         if (pages[startP]) loadIntoEditor(startP);
@@ -351,7 +356,11 @@ function renderStatusTable() {
     const isHome = path === "home";
     const badge = isHome
       ? `<span class="pill pill-ok">Root Index</span>`
-      : (hasHtml ? `<span class="pill pill-ok">HTML Published</span>` : `<span class="pill pill-warn">No HTML</span>`);
+      : (hasHtml === true
+          ? `<span class="pill pill-ok">HTML Published</span>`
+          : (hasHtml === false
+              ? `<span class="pill pill-warn">No HTML</span>`
+              : `<span class="pill" style="background:var(--muted);">Checking...</span>`));
 
     rows.push(`
       <tr>
@@ -361,7 +370,7 @@ function renderStatusTable() {
         <td><a href="${url}" target="_blank"><code>${url}</code></a><br><small style="color:var(--muted);">${file}</small></td>
         <td style="display:flex; gap:6px; flex-wrap:wrap;">
           <button class="btn" onclick="loadIntoEditor('${path}')">Edit</button>
-          ${!isHome && !hasHtml ? `<button class="btn btn-ok" onclick="publishOnlyHtml('${path}')">Publish HTML</button>` : ""}
+          ${!isHome && hasHtml === false ? `<button class="btn btn-ok" onclick="publishOnlyHtml('${path}')">Publish HTML</button>` : ""}
         </td>
       </tr>
     `);
@@ -667,7 +676,6 @@ function generateStaticHTML(path, data) {
 }
 
 async function pushHtmlToGitHub(path, data) {
-  // Never overwrite the root index.html
   if (path === "home") return { skipped: true };
 
   const { owner, repo, branch, token } = getGhConfig();
