@@ -263,9 +263,9 @@ const auth = getAuth(app);
 const wikiRef = ref(db, "wiki_pages");
 const pendingRef = ref(db, "wiki_pending");
 
+const GAME_NAMES = { all: "Faulty Wiki", fruitforager: "Fruit Forager", fatalfloors: "Fatal Floors", voxelia: "Voxelia" };
 const toKey = (p) => p.replace(/\//g, "__");
 const fromKey = (k) => k.replace(/__/g, "/");
-// Clean URLs without .html: home -> index.html, everything else -> <path>/index.html
 const htmlFileFor = (p) => p === "home" ? "index.html" : `${p}/index.html`;
 const cleanUrlFor = (p) => p === "home" ? "/" : `/${p}/`;
 
@@ -348,9 +348,11 @@ function renderStatusTable() {
     const file = htmlFileFor(path);
     const url = cleanUrlFor(path);
     const hasHtml = htmlExistsMap[path];
-    const badge = hasHtml
-      ? `<span class="pill pill-ok">HTML Published</span>`
-      : `<span class="pill pill-warn">No HTML</span>`;
+    const isHome = path === "home";
+    const badge = isHome
+      ? `<span class="pill pill-ok">Root Index</span>`
+      : (hasHtml ? `<span class="pill pill-ok">HTML Published</span>` : `<span class="pill pill-warn">No HTML</span>`);
+
     rows.push(`
       <tr>
         <td><code>${path}</code></td>
@@ -359,7 +361,7 @@ function renderStatusTable() {
         <td><a href="${url}" target="_blank"><code>${url}</code></a><br><small style="color:var(--muted);">${file}</small></td>
         <td style="display:flex; gap:6px; flex-wrap:wrap;">
           <button class="btn" onclick="loadIntoEditor('${path}')">Edit</button>
-          ${!hasHtml ? `<button class="btn btn-ok" onclick="publishOnlyHtml('${path}')">Publish HTML</button>` : ""}
+          ${!isHome && !hasHtml ? `<button class="btn btn-ok" onclick="publishOnlyHtml('${path}')">Publish HTML</button>` : ""}
         </td>
       </tr>
     `);
@@ -424,40 +426,250 @@ window.rejectPending = async (id) => {
 };
 
 function generateStaticHTML(path, data) {
-  // Rewrite links to clean URLs without .html or #/
   const outContent = (data.content || "").replace(/href="#\/([^"]*)"/g, (_, p) => {
     const clean = p.replace(/\/+$/, "");
     return clean ? `href="/${clean}/"` : 'href="/"';
   });
+
+  const parts = path.split("/");
+  let bc = `<a href="/">Faulty Wiki</a>`;
+  let acc = "";
+  parts.forEach((p, idx) => {
+    acc = acc ? `${acc}/${p}` : p;
+    bc += idx === parts.length - 1
+      ? ` / ${p}`
+      : ` / <a href="/${acc}/">${GAME_NAMES[p] || p}</a>`;
+  });
+
+  const game = data.game || "all";
+  const act = (g) => (game === g ? "active" : "");
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${data.title} — Faulty Wiki</title>
+  <meta name="description" content="${data.title} on Faulty Wiki, a community encyclopedia for FaultyMarkus games." />
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;900&display=swap" rel="stylesheet">
   <style>
-    body { margin:0; font-family:'Source Sans 3',system-ui,sans-serif; background:#f6f6f6; color:#202122; line-height:1.55; }
-    main { max-width:960px; margin:24px auto; background:#fff; border:1px solid #e0e2e6; padding:28px 36px; }
-    table { border-collapse:collapse; width:100%; margin:14px 0; }
-    th, td { border:1px solid #c8ccd1; padding:7px 11px; text-align:left; }
-    th { background:#eaecf0; }
-    img { max-width:100%; height:auto; }
-    .wiki-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; }
-    .wiki-grid-cell { border:1px solid #c8ccd1; background:#f6f6f6; padding:12px; text-align:center; }
+    :root {
+      --bg: #f6f6f6; --surface: #ffffff; --panel: #eaecf0;
+      --border: #c8ccd1; --border-light: #e0e2e6;
+      --text: #202122; --muted: #54595d; --link: #0645ad;
+      --btn-bg: #f8f9fa; --btn-active: #e2e4e8; --accent-dark: #2c2f33;
+    }
+    body.dark {
+      --bg: #141517; --surface: #1e2023; --panel: #272a2f;
+      --border: #3a3f46; --border-light: #2e3238;
+      --text: #e6e8ec; --muted: #9aa0a6; --link: #7ab3ff;
+      --btn-bg: #272a2f; --btn-active: #343840; --accent-dark: #e6e8ec;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: 'Source Sans 3', system-ui, sans-serif;
+      background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.55;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    header.topbar {
+      position: fixed; top: 0; left: 0; right: 0; height: 54px;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 20px; z-index: 60;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 20px; }
+    .brand-menu-wrap { position: relative; display: inline-flex; align-items: center; }
+    .brand-btn {
+      background: none; border: none; padding: 4px 6px; margin: 0;
+      font-family: inherit; font-size: 1.35rem; font-weight: 900;
+      color: var(--text); letter-spacing: 0.4px; text-transform: uppercase; cursor: pointer;
+    }
+    .dropdown-menu {
+      display: none; position: absolute; background: var(--surface);
+      border: 1px solid var(--border); min-width: 185px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.12); z-index: 120;
+      flex-direction: column; padding: 4px 0; border-radius: 4px;
+    }
+    .dropdown-menu.open { display: flex; }
+    .dropdown-menu.top-drop { top: 100%; left: 0; margin-top: 6px; }
+    .dropdown-menu.bottom-drop { bottom: 100%; left: 0; margin-bottom: 10px; }
+    .dropdown-item {
+      background: none; border: none; width: 100%; text-align: left;
+      padding: 9px 14px; font-family: inherit; font-size: 0.94rem;
+      font-weight: 600; color: var(--text); cursor: pointer;
+      text-decoration: none; display: flex; align-items: center; justify-content: space-between;
+    }
+    .dropdown-item:hover { background: var(--panel); }
+    .game-nav { display: flex; align-items: center; gap: 6px; }
+    .game-link {
+      display: flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 3px; color: var(--muted);
+      text-decoration: none; font-weight: 600; font-size: 0.92rem;
+      border: 1px solid transparent;
+    }
+    .game-link:hover, .game-link.active { background: var(--panel); color: var(--text); }
+    .game-link.active { border-color: var(--border); }
+    .game-link img { width: 18px; height: 18px; object-fit: contain; }
+    .btn {
+      background: var(--btn-bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 3px; padding: 5px 12px; font-weight: 600; font-size: 0.88rem;
+      font-family: inherit; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; user-select: none;
+    }
+    .btn:hover { background: var(--btn-active); }
+    main {
+      max-width: 960px; margin: 72px auto 48px auto; background: var(--surface);
+      border: 1px solid var(--border-light); padding: 28px 36px; min-height: calc(100vh - 120px);
+    }
+    .breadcrumbs { font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+    .breadcrumbs a { color: var(--muted); text-decoration: none; }
+    .breadcrumbs a:hover { text-decoration: underline; color: var(--text); }
+    h1.page-title {
+      margin: 0 0 14px 0; font-size: 2rem; font-weight: 700;
+      border-bottom: 1px solid var(--border); padding-bottom: 6px; line-height: 1.2;
+    }
+    .content h2 { font-size: 1.45rem; font-weight: 700; border-bottom: 1px solid var(--border-light); padding-bottom: 3px; margin-top: 24px; }
+    .content h3 { font-size: 1.15rem; font-weight: 700; margin-top: 18px; }
+    .content a { color: var(--link); text-decoration: none; }
+    .content a:hover { text-decoration: underline; }
+    .content img { max-width: 100%; height: auto; display: inline-block; vertical-align: middle; }
+    .content img.fill-parent { width: 100% !important; height: auto !important; display: block; }
+    .content a.wiki-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 6px 14px; margin: 4px 2px; background: var(--panel); color: var(--text);
+      border: 1px solid var(--border); border-radius: 3px; font-weight: 700; font-size: 0.92rem;
+    }
+    .content a.wiki-btn.fill-parent {
+      display: flex; width: 100%; aspect-ratio: 4.5 / 1; height: auto;
+      font-size: clamp(0.95rem, 2.2vw, 1.35rem); padding: 0 12px; margin: 6px 0;
+    }
+    .wiki-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 14px 0; align-items: start; }
+    .wiki-grid-cell {
+      border: 1px solid var(--border); background: var(--bg); padding: 12px;
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px;
+    }
+    .content table { border-collapse: collapse; width: 100%; margin: 14px 0; background: var(--surface); font-size: 0.95rem; }
+    .content th, .content td { border: 1px solid var(--border); padding: 7px 11px; text-align: left; vertical-align: top; }
+    .content th { background: var(--panel); font-weight: 700; }
+    .mobile-bar {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0;
+      height: 64px; background: var(--surface); border-top: 1px solid var(--border);
+      padding: 6px 16px; align-items: center; justify-content: space-between; z-index: 60;
+    }
+    .mobile-brand-btn {
+      background: none; border: none; padding: 2px 4px; display: flex; flex-direction: column;
+      text-align: left; line-height: 0.95; font-weight: 900; font-size: 1.12rem;
+      color: var(--text); text-transform: uppercase; cursor: pointer; font-family: inherit;
+    }
+    .mobile-games { display: flex; align-items: center; gap: 12px; }
+    .mobile-game-btn {
+      width: 44px; height: 44px; border-radius: 6px; background: var(--panel);
+      border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; padding: 5px;
+    }
+    .mobile-game-btn.active { border-color: var(--accent-dark); }
+    .mobile-game-btn img { width: 100%; height: 100%; object-fit: contain; }
+    @media (max-width: 768px) {
+      header.topbar { display: none; }
+      main { margin: 0; border: none; padding: 18px 16px 84px 16px; min-height: 100vh; }
+      .mobile-bar { display: flex; }
+      #edit-btn { display: none !important; }
+    }
   </style>
 </head>
 <body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-menu-wrap">
+        <button class="brand-btn" onclick="toggleBrandMenu(event, 'desktop-menu')">Faulty Wiki</button>
+        <div class="dropdown-menu top-drop" id="desktop-menu">
+          <a class="dropdown-item" href="/">Main Page</a>
+          <button class="dropdown-item" onclick="toggleTheme()">
+            <span>Theme</span><span id="theme-label-desktop" style="color:var(--muted); font-size:0.82rem;">Light</span>
+          </button>
+        </div>
+      </div>
+      <nav class="game-nav">
+        <a class="game-link ${act('fruitforager')}" href="/fruitforager/"><img src="/apple.png" alt="">Fruit Forager</a>
+        <a class="game-link ${act('fatalfloors')}" href="/fatalfloors/"><img src="/fatal.png" alt="">Fatal Floors</a>
+        <a class="game-link ${act('voxelia')}" href="/voxelia/"><img src="/voxelia.png" alt="">Voxelia</a>
+      </nav>
+    </div>
+    <div>
+      <a class="btn" id="edit-btn" href="/editor.html#/${path}">Edit</a>
+    </div>
+  </header>
+
   <main>
-    <p><a href="/">Faulty Wiki</a> / ${path}</p>
-    <h1>${data.title}</h1>
-    <article>${outContent}</article>
+    <div class="breadcrumbs">${bc}</div>
+    <h1 class="page-title">${data.title}</h1>
+    <article class="content">${outContent}</article>
   </main>
+
+  <nav class="mobile-bar">
+    <div class="brand-menu-wrap">
+      <button class="mobile-brand-btn" onclick="toggleBrandMenu(event, 'mobile-menu')"><span>Faulty</span><span>Wiki</span></button>
+      <div class="dropdown-menu bottom-drop" id="mobile-menu">
+        <a class="dropdown-item" href="/">Main Page</a>
+        <button class="dropdown-item" onclick="toggleTheme()">
+          <span>Theme</span><span id="theme-label-mobile" style="color:var(--muted); font-size:0.82rem;">Light</span>
+        </button>
+      </div>
+    </div>
+    <div class="mobile-games">
+      <a class="mobile-game-btn ${act('fruitforager')}" href="/fruitforager/"><img src="/apple.png" alt="Fruit Forager"></a>
+      <a class="mobile-game-btn ${act('fatalfloors')}" href="/fatalfloors/"><img src="/fatal.png" alt="Fatal Floors"></a>
+      <a class="mobile-game-btn ${act('voxelia')}" href="/voxelia/"><img src="/voxelia.png" alt="Voxelia"></a>
+    </div>
+  </nav>
+
+  <script>
+    function applyTheme(dark) {
+      document.body.classList.toggle("dark", dark);
+      const label = dark ? "Dark" : "Light";
+      const ld = document.getElementById("theme-label-desktop");
+      const lm = document.getElementById("theme-label-mobile");
+      if (ld) ld.textContent = label;
+      if (lm) lm.textContent = label;
+    }
+    window.toggleTheme = () => {
+      const dark = !document.body.classList.contains("dark");
+      localStorage.setItem("faulty_wiki_theme", dark ? "dark" : "light");
+      applyTheme(dark);
+      closeMenus();
+    };
+    applyTheme(localStorage.getItem("faulty_wiki_theme") === "dark");
+
+    window.toggleBrandMenu = (e, id) => {
+      e.stopPropagation();
+      const m = document.getElementById(id);
+      const open = m.classList.contains("open");
+      closeMenus();
+      if (!open) m.classList.add("open");
+    };
+    function closeMenus() { document.querySelectorAll(".dropdown-menu").forEach(m => m.classList.remove("open")); }
+    document.addEventListener("click", (e) => { if (!e.target.closest(".brand-menu-wrap")) closeMenus(); });
+
+    const editBtn = document.getElementById("edit-btn");
+    let holdTimer = null;
+    if (editBtn) {
+      editBtn.addEventListener("mousedown", (e) => {
+        if (e.button !== 2) return;
+        clearTimeout(holdTimer);
+        holdTimer = setTimeout(() => { window.location.href = "/admin.html?page=${encodeURIComponent(path)}"; }, 5000);
+      });
+      editBtn.addEventListener("mouseup", () => clearTimeout(holdTimer));
+      editBtn.addEventListener("mouseleave", () => clearTimeout(holdTimer));
+      editBtn.addEventListener("contextmenu", (e) => e.preventDefault());
+    }
+  <\/script>
 </body>
 </html>`;
 }
 
 async function pushHtmlToGitHub(path, data) {
+  // Never overwrite the root index.html
+  if (path === "home") return { skipped: true };
+
   const { owner, repo, branch, token } = getGhConfig();
   if (!token) return { skipped: true };
 
@@ -486,7 +698,10 @@ window.publishOnlyHtml = async (path) => {
   status.textContent = `Publishing HTML for ${path}...`;
   try {
     const res = await pushHtmlToGitHub(path, data);
-    if (res.skipped) return window.openGhModal();
+    if (res.skipped) {
+      status.textContent = path === "home" ? "Root index.html is protected." : "Set GitHub API token first.";
+      return;
+    }
     renderStatusTable();
     status.textContent = `Published ${res.filePath} to GitHub!`;
   } catch (e) {
@@ -511,7 +726,9 @@ window.saveAndPublish = async () => {
     }
     const gh = await pushHtmlToGitHub(path, data);
     renderStatusTable();
-    status.textContent = gh.skipped ? "Saved to Firebase (set GitHub API to push HTML)." : `Published ${gh.filePath}!`;
+    status.textContent = gh.skipped
+      ? (path === "home" ? "Saved home to Firebase (root index.html kept intact)." : "Saved to Firebase (set GitHub API token to push HTML).")
+      : `Published ${gh.filePath}!`;
   } catch (e) {
     status.textContent = "Error: " + e.message;
   }
