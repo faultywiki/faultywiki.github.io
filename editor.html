@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Faulty Wiki — Editor</title>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f6f6;
+      --surface: #ffffff;
+      --panel: #eaecf0;
+      --border: #c8ccd1;
+      --border-light: #e0e2e6;
+      --text: #202122;
+      --muted: #54595d;
+      --link: #0645ad;
+      --btn-bg: #f8f9fa;
+      --btn-active: #e2e4e8;
+      --accent-dark: #2c2f33;
+    }
+
+    body.dark {
+      --bg: #141517;
+      --surface: #1e2023;
+      --panel: #272a2f;
+      --border: #3a3f46;
+      --border-light: #2e3238;
+      --text: #e6e8ec;
+      --muted: #9aa0a6;
+      --link: #7ab3ff;
+      --btn-bg: #272a2f;
+      --btn-active: #343840;
+      --accent-dark: #e6e8ec;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Source Sans 3', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.55;
+    }
+
+    header.topbar {
+      position: fixed; top: 0; left: 0; right: 0; height: 54px;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 20px; z-index: 60;
+    }
+    .brand {
+      font-size: 1.2rem; font-weight: 900; color: var(--text);
+      text-decoration: none; text-transform: uppercase; letter-spacing: 0.4px;
+    }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+
+    .btn {
+      background: var(--btn-bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 3px;
+      padding: 5px 12px; font-weight: 600; font-size: 0.88rem;
+      font-family: inherit; cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { background: var(--btn-active); }
+    .btn-primary { background: var(--accent-dark); color: var(--surface); border-color: var(--accent-dark); }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-danger { background: transparent; color: #dc2626; border-color: #dc2626; }
+    .btn-danger:hover { background: rgba(220,38,38,0.1); }
+
+    main {
+      max-width: 960px; margin: 72px auto 48px auto;
+      background: var(--surface); border: 1px solid var(--border-light);
+      padding: 28px 36px; min-height: calc(100vh - 120px);
+    }
+
+    .pw-screen {
+      max-width: 340px; margin: 80px auto; text-align: center;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .pw-screen input {
+      padding: 9px 12px; background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); font-family: inherit; font-size: 0.95rem;
+    }
+
+    .editor-meta { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
+    .editor-meta input, .editor-meta select {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 3px; padding: 6px 10px; font-family: inherit; font-size: 0.9rem;
+    }
+    .ve-toolbar {
+      display: flex; flex-wrap: wrap; gap: 4px; background: var(--panel);
+      border: 1px solid var(--border); border-bottom: none; padding: 7px;
+      position: sticky; top: 54px; z-index: 20;
+    }
+    .ve-toolbar button {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 2px; padding: 4px 8px; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; font-family: inherit; user-select: none;
+    }
+    .ve-toolbar button:hover { background: var(--btn-active); }
+    #ve-editor {
+      min-height: 360px; border: 1px solid var(--border);
+      padding: 16px; outline: none; background: var(--surface);
+    }
+    #ve-editor:focus { border-color: var(--muted); }
+
+    /* Article preview styles inside editor */
+    .content h2 {
+      font-size: 1.45rem; font-weight: 700;
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: 3px; margin-top: 24px; margin-bottom: 10px;
+    }
+    .content h3 { font-size: 1.15rem; font-weight: 700; margin-top: 18px; margin-bottom: 6px; }
+    .content a { color: var(--link); text-decoration: none; }
+    .content img { max-width: 100%; height: auto; display: inline-block; vertical-align: middle; }
+    .content img.fill-parent { width: 100% !important; height: auto !important; display: block; }
+    .content .selected-el { outline: 2px solid var(--link); outline-offset: 2px; }
+    .content a.wiki-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 6px 14px; margin: 4px 2px; background: var(--panel); color: var(--text);
+      border: 1px solid var(--border); border-radius: 3px; font-weight: 700; font-size: 0.92rem;
+    }
+    .content a.wiki-btn.fill-parent {
+      display: flex; width: 100%; aspect-ratio: 4.5 / 1; height: auto;
+      font-size: clamp(0.95rem, 2.2vw, 1.35rem); padding: 0 12px; margin: 6px 0;
+    }
+    .wiki-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px; margin: 14px 0; align-items: start;
+    }
+    .wiki-grid-cell {
+      border: 1px solid var(--border); background: var(--bg);
+      padding: 12px; min-height: 60px; height: auto;
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px;
+    }
+    .content table { border-collapse: collapse; width: 100%; margin: 14px 0; background: var(--surface); }
+    .content th, .content td { border: 1px solid var(--border); padding: 7px 11px; text-align: left; vertical-align: top; }
+    .content th { background: var(--panel); font-weight: 700; }
+
+    /* Hidden Translator */
+    .translator-box {
+      margin-top: 14px; padding: 12px; background: var(--bg);
+      border: 1px solid var(--border); display: none; flex-direction: column; gap: 8px;
+    }
+    .translator-box.visible { display: flex; }
+    .translator-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .translator-box textarea {
+      width: 100%; min-height: 75px; background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); padding: 8px; font-family: inherit; font-size: 0.9rem; resize: vertical;
+    }
+    .editor-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+    .status-msg { font-size: 0.85rem; color: var(--muted); margin-left: auto; }
+
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      align-items: center; justify-content: center; padding: 16px; z-index: 150;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 20px; width: 100%; max-width: 400px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .modal-box h3 { margin: 0; font-size: 1.2rem; }
+    .modal-box input, .modal-box select {
+      width: 100%; padding: 7px 10px; background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); font-family: inherit; font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html">Faulty Wiki — Editor</a>
+  <div class="topbar-right">
+    <button class="btn" onclick="toggleTheme()" id="theme-btn">Dark</button>
+    <a class="btn" href="index.html">Back to Wiki</a>
+  </div>
+</header>
+
+<main>
+  <!-- Password Gate -->
+  <div class="pw-screen" id="pw-screen">
+    <h2>Editor Access</h2>
+    <input type="password" id="pw-input" placeholder="Enter password" onkeydown="if(event.key==='Enter') checkPassword()" />
+    <div id="pw-error" style="color:#dc2626; font-size:0.88rem; display:none;">Incorrect password.</div>
+    <button class="btn btn-primary" onclick="checkPassword()">Unlock Editor</button>
+  </div>
+
+  <!-- Editor UI -->
+  <section id="editor-wrap" style="display:none;">
+    <div class="editor-meta">
+      <select id="page-select" onchange="selectPage(this.value)" style="min-width:190px;"></select>
+      <input type="text" id="edit-title" placeholder="Page Title" style="flex:1; min-width:160px;" />
+      <select id="edit-game">
+        <option value="all">General</option>
+        <option value="fruitforager">Fruit Forager</option>
+        <option value="fatalfloors">Fatal Floors</option>
+        <option value="voxelia">Voxelia</option>
+      </select>
+      <button class="btn" type="button" onclick="openNewPageModal()">+ New Page</button>
+      <button class="btn" type="button" onclick="triggerImportPageJSON()">Import Page JSON</button>
+      <button class="btn" type="button" onclick="exportAllJSON()">Export JSON</button>
+    </div>
+
+    <div class="ve-toolbar">
+      <button type="button" onclick="fmt('bold')"><b>B</b></button>
+      <button type="button" id="italic-btn" onclick="fmt('italic')"><i>I</i></button>
+      <button type="button" onclick="fmt('underline')"><u>U</u></button>
+      <button type="button" onclick="fmtBlock('H2')">H2</button>
+      <button type="button" onclick="fmtBlock('H3')">H3</button>
+      <button type="button" onclick="fmtBlock('P')">Normal</button>
+      <button type="button" onclick="fmt('insertUnorderedList')">• List</button>
+      <button type="button" onclick="fmt('insertOrderedList')">1. List</button>
+      <button type="button" onclick="insertLink()">Link</button>
+      <button type="button" onclick="insertButtonLink()">Button Link</button>
+      <button type="button" onclick="insertImage()">Image URL</button>
+      <button type="button" onclick="triggerUploadImage()">Upload Image</button>
+      <button type="button" onclick="insertImageLink()">Image Link</button>
+      <button type="button" onclick="resizeSelectedElement()">Resize (px / Parent)</button>
+      <button type="button" onclick="insertTable()">Table</button>
+      <button type="button" onclick="addTableRow()">+ Row</button>
+      <button type="button" onclick="addTableCol()">+ Col</button>
+      <button type="button" onclick="insertGrid()">Grid</button>
+      <button type="button" onclick="addGridCell()">+ Grid Cell</button>
+    </div>
+
+    <input type="file" id="img-upload-input" accept="image/*" style="display:none" onchange="handleImageUpload(event)" />
+    <input type="file" id="page-json-input" accept=".json,application/json" style="display:none" onchange="handleImportPageJSON(event)" />
+
+    <div id="ve-editor" class="content" contenteditable="true"></div>
+
+    <div class="translator-box" id="translator-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:0.9rem;">Translator (Russian → English)</strong>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn" onclick="translateText()">Translate</button>
+          <button type="button" class="btn" onclick="insertTranslation()">Insert into page</button>
+        </div>
+      </div>
+      <div class="translator-row">
+        <textarea id="tr-src" placeholder="Write in Russian here..."></textarea>
+        <textarea id="tr-out" placeholder="English translation will appear here..." readonly></textarea>
+      </div>
+    </div>
+
+    <div class="editor-actions">
+      <button class="btn btn-primary" onclick="savePage(true)">Save to server</button>
+      <button class="btn btn-danger" id="delete-btn" onclick="deletePage()">Delete Page</button>
+      <span class="status-msg" id="editor-status"></span>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="new-page-modal">
+  <div class="modal-box">
+    <h3>Create New Page</h3>
+    <select id="new-game">
+      <option value="fruitforager">Fruit Forager (fruitforager/...)</option>
+      <option value="fatalfloors">Fatal Floors (fatalfloors/...)</option>
+      <option value="voxelia">Voxelia (voxelia/...)</option>
+    </select>
+    <input type="text" id="new-slug" placeholder="URL slug (e.g. tickets, zones, blocks)" />
+    <input type="text" id="new-title" placeholder="Page title (e.g. Tickets)" />
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button class="btn" onclick="closeNewPageModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="createNewPage()">Create</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getDatabase, ref, set, get, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+const firebaseConfig = {
+  databaseURL: "https://maxdimacookie-default-rtdb.europe-west1.firebasedatabase.app"
+};
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const wikiRef = ref(db, "wiki_pages");
+
+const EDITOR_PASSWORD = "StellaCat";
+const GAME_NAMES = { all: "General", fruitforager: "Fruit Forager", fatalfloors: "Fatal Floors", voxelia: "Voxelia" };
+const toKey = (path) => path.replace(/\//g, "__");
+const fromKey = (key) => key.replace(/__/g, "/");
+
+let pages = {};
+let currentPath = "home";
+let selectedEl = null;
+
+/* Theme */
+function applyTheme(dark) {
+  document.body.classList.toggle("dark", dark);
+  document.getElementById("theme-btn").textContent = dark ? "Light" : "Dark";
+}
+window.toggleTheme = () => {
+  const isDark = !document.body.classList.contains("dark");
+  localStorage.setItem("faulty_wiki_theme", isDark ? "dark" : "light");
+  applyTheme(isDark);
+};
+applyTheme(localStorage.getItem("faulty_wiki_theme") === "dark");
+
+/* Hidden Translator: hold Italic for 5s */
+let italicHoldTimer = null;
+const italicBtn = document.getElementById("italic-btn");
+const startHold = () => {
+  clearTimeout(italicHoldTimer);
+  italicHoldTimer = setTimeout(() => {
+    const visible = document.getElementById("translator-box").classList.toggle("visible");
+    document.getElementById("editor-status").textContent = visible ? "Translator unlocked." : "Translator hidden.";
+  }, 5000);
+};
+const stopHold = () => clearTimeout(italicHoldTimer);
+italicBtn.addEventListener("mousedown", startHold);
+italicBtn.addEventListener("mouseup", stopHold);
+italicBtn.addEventListener("mouseleave", stopHold);
+italicBtn.addEventListener("touchstart", startHold, { passive: true });
+italicBtn.addEventListener("touchend", stopHold);
+
+/* Track selected image / button */
+document.addEventListener("click", (e) => {
+  const ve = document.getElementById("ve-editor");
+  if (!ve.contains(e.target)) return;
+  if (selectedEl) selectedEl.classList.remove("selected-el");
+  if (e.target.tagName === "IMG" || e.target.classList.contains("wiki-btn")) {
+    selectedEl = e.target;
+    selectedEl.classList.add("selected-el");
+  } else {
+    selectedEl = null;
+  }
+});
+
+/* Password Gate */
+window.checkPassword = async () => {
+  if (document.getElementById("pw-input").value === EDITOR_PASSWORD) {
+    document.getElementById("pw-screen").style.display = "none";
+    document.getElementById("editor-wrap").style.display = "block";
+    await loadPages();
+  } else {
+    document.getElementById("pw-error").style.display = "block";
+  }
+};
+
+async function loadPages() {
+  document.getElementById("editor-status").textContent = "Loading pages...";
+  try {
+    const snap = await get(wikiRef);
+    if (snap.exists()) {
+      pages = {};
+      Object.entries(snap.val()).forEach(([k, v]) => { pages[fromKey(k)] = v; });
+    }
+  } catch (e) {
+    document.getElementById("editor-status").textContent = "Load error: " + e.message;
+  }
+  const hashPath = location.hash.replace(/^#\/?/, "").replace(/\/+$/, "");
+  currentPath = (hashPath && pages[hashPath]) ? hashPath : (pages["home"] ? "home" : Object.keys(pages)[0] || "home");
+  renderPageSelect();
+  loadCurrentIntoEditor();
+  document.getElementById("editor-status").textContent = "Ready.";
+}
+
+function renderPageSelect() {
+  const sel = document.getElementById("page-select");
+  sel.innerHTML = Object.keys(pages).sort().map(p =>
+    `<option value="${p}" ${p === currentPath ? "selected" : ""}>${p} (${pages[p].title})</option>`
+  ).join("");
+}
+
+window.selectPage = (path) => {
+  currentPath = path;
+  location.hash = "#/" + (path === "home" ? "" : path);
+  loadCurrentIntoEditor();
+};
+
+function loadCurrentIntoEditor() {
+  const page = pages[currentPath] || { game: "all", title: currentPath, content: "<p></p>" };
+  document.getElementById("edit-title").value = page.title;
+  document.getElementById("edit-game").value = page.game || "all";
+  document.getElementById("ve-editor").innerHTML = page.content || "<p></p>";
+  document.getElementById("delete-btn").style.display = currentPath === "home" ? "none" : "inline-block";
+  document.getElementById("translator-box").classList.remove("visible");
+}
+
+window.savePage = async () => {
+  if (selectedEl) { selectedEl.classList.remove("selected-el"); selectedEl = null; }
+  const data = {
+    game: document.getElementById("edit-game").value,
+    title: document.getElementById("edit-title").value.trim() || currentPath,
+    content: document.getElementById("ve-editor").innerHTML
+  };
+  pages[currentPath] = data;
+  const status = document.getElementById("editor-status");
+  status.textContent = "Saving to server...";
+  try {
+    await set(ref(db, `wiki_pages/${toKey(currentPath)}`), data);
+    renderPageSelect();
+    status.textContent = "Saved to server!";
+  } catch (e) {
+    status.textContent = "Server error: " + e.message;
+  }
+};
+
+window.deletePage = async () => {
+  if (currentPath === "home") return;
+  if (!confirm(`Delete "${pages[currentPath]?.title || currentPath}"?`)) return;
+  try {
+    await remove(ref(db, `wiki_pages/${toKey(currentPath)}`));
+    delete pages[currentPath];
+    currentPath = "home";
+    renderPageSelect();
+    loadCurrentIntoEditor();
+    document.getElementById("editor-status").textContent = "Page deleted.";
+  } catch (e) {
+    document.getElementById("editor-status").textContent = "Delete error: " + e.message;
+  }
+};
+
+window.openNewPageModal = () => {
+  document.getElementById("new-slug").value = "";
+  document.getElementById("new-title").value = "";
+  document.getElementById("new-page-modal").classList.add("open");
+};
+window.closeNewPageModal = () => document.getElementById("new-page-modal").classList.remove("open");
+window.createNewPage = () => {
+  const game = document.getElementById("new-game").value;
+  const slug = document.getElementById("new-slug").value.toLowerCase().trim().replace(/[^a-z0-9/_-]+/g, "-").replace(/^\/|\/$/g, "");
+  const title = document.getElementById("new-title").value.trim() || slug;
+  if (!slug) return;
+  const path = `${game}/${slug}`;
+  if (!pages[path]) pages[path] = { game, title, content: "<p>Write content here...</p>" };
+  currentPath = path;
+  window.closeNewPageModal();
+  renderPageSelect();
+  loadCurrentIntoEditor();
+};
+
+window.triggerImportPageJSON = () => document.getElementById("page-json-input").click();
+window.handleImportPageJSON = (event) => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.content !== undefined) {
+        if (data.title) document.getElementById("edit-title").value = data.title;
+        if (data.game && GAME_NAMES[data.game]) document.getElementById("edit-game").value = data.game;
+        document.getElementById("ve-editor").innerHTML = data.content;
+        document.getElementById("editor-status").textContent = "Imported JSON into current page.";
+      } else {
+        alert("Invalid page JSON.");
+      }
+    } catch { alert("Could not parse JSON file."); }
+  };
+  reader.readAsText(file);
+  event.target.value = "";
+};
+
+window.exportAllJSON = () => {
+  if (selectedEl) { selectedEl.classList.remove("selected-el"); selectedEl = null; }
+  const blob = new Blob([JSON.stringify(pages, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "data.json"; a.click();
+  URL.revokeObjectURL(url);
+  document.getElementById("editor-status").textContent = "Exported data.json!";
+};
+
+/* Formatting & Insert Tools */
+window.fmt = (cmd, val = null) => { document.getElementById("ve-editor").focus(); document.execCommand(cmd, false, val); };
+window.fmtBlock = (tag) => { document.getElementById("ve-editor").focus(); document.execCommand("formatBlock", false, tag); };
+window.insertLink = () => { const url = prompt("Enter URL:", "index.html#/"); if (url) window.fmt("createLink", url); };
+window.insertButtonLink = () => {
+  const label = prompt("Button text:", "Open page"); if (!label) return;
+  const url = prompt("Button link URL:", "#/"); if (!url) return;
+  const size = prompt("Width in px OR 'parent':", "parent"); if (!size) return;
+  if (size.trim().toLowerCase() === "parent" || size.trim() === "100%") {
+    window.fmt("insertHTML", `<a class="wiki-btn fill-parent" href="${url}">${label}</a> `);
+  } else {
+    window.fmt("insertHTML", `<a class="wiki-btn" href="${url}" style="width:${parseInt(size,10)||140}px; height:auto;">${label}</a> `);
+  }
+};
+window.insertImage = () => {
+  const src = prompt("Image file or URL:", "apple.png"); if (!src) return;
+  const size = prompt("Width in px OR 'parent':", "120"); if (!size) return;
+  if (size.trim().toLowerCase() === "parent" || size.trim() === "100%") {
+    window.fmt("insertHTML", `<img src="${src}" class="fill-parent" alt="">`);
+  } else {
+    window.fmt("insertHTML", `<img src="${src}" style="width:${parseInt(size,10)||120}px; height:auto;" alt="">`);
+  }
+};
+window.triggerUploadImage = () => document.getElementById("img-upload-input").click();
+window.handleImageUpload = (event) => {
+  const file = event.target.files?.[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const size = prompt("Width in px OR 'parent':", "140"); if (!size) return;
+    if (size.trim().toLowerCase() === "parent" || size.trim() === "100%") {
+      window.fmt("insertHTML", `<img src="${e.target.result}" class="fill-parent" alt="">`);
+    } else {
+      window.fmt("insertHTML", `<img src="${e.target.result}" style="width:${parseInt(size,10)||140}px; height:auto;" alt="">`);
+    }
+  };
+  reader.readAsDataURL(file);
+  event.target.value = "";
+};
+window.insertImageLink = () => {
+  const src = prompt("Image file or URL:", "apple.png"); if (!src) return;
+  const url = prompt("Link URL:", "#/fruitforager"); if (!url) return;
+  const size = prompt("Width in px OR 'parent':", "100"); if (!size) return;
+  if (size.trim().toLowerCase() === "parent" || size.trim() === "100%") {
+    window.fmt("insertHTML", `<a href="${url}" style="display:block; width:100%;"><img src="${src}" class="fill-parent" alt=""></a>`);
+  } else {
+    window.fmt("insertHTML", `<a href="${url}"><img src="${src}" style="width:${parseInt(size,10)||100}px; height:auto;" alt=""></a>`);
+  }
+};
+window.resizeSelectedElement = () => {
+  if (!selectedEl) return alert("Click on an Image or Button Link in the editor first.");
+  const input = prompt("Width in px OR 'parent':", "parent"); if (!input) return;
+  if (input.trim().toLowerCase() === "parent" || input.trim() === "100%") {
+    selectedEl.classList.add("fill-parent");
+    selectedEl.style.width = ""; selectedEl.style.height = "";
+  } else {
+    const px = parseInt(input, 10);
+    if (px && px > 0) {
+      selectedEl.classList.remove("fill-parent");
+      selectedEl.style.width = px + "px"; selectedEl.style.height = "auto";
+    }
+  }
+};
+window.insertTable = () => {
+  const rows = Math.max(1, parseInt(prompt("Rows:", "3"), 10) || 3);
+  const cols = Math.max(1, parseInt(prompt("Columns:", "2"), 10) || 2);
+  let html = "<table><tr>";
+  for (let c = 0; c < cols; c++) html += `<th>Header ${c+1}</th>`;
+  html += "</tr>";
+  for (let r = 1; r < rows; r++) {
+    html += "<tr>"; for (let c = 0; c < cols; c++) html += "<td>Cell</td>"; html += "</tr>";
+  }
+  window.fmt("insertHTML", html + "</table><p></p>");
+};
+function getActiveTable() {
+  const sel = window.getSelection(); if (!sel.rangeCount) return null;
+  let n = sel.anchorNode;
+  while (n && n.id !== "ve-editor") { if (n.tagName === "TABLE") return n; n = n.parentNode; }
+  return null;
+}
+window.addTableRow = () => {
+  const t = getActiveTable(); if (!t) return alert("Click inside a table first.");
+  const tr = t.insertRow(-1);
+  for (let c = 0; c < (t.rows[0]?.cells.length || 2); c++) tr.insertCell(-1).textContent = "Cell";
+};
+window.addTableCol = () => {
+  const t = getActiveTable(); if (!t) return alert("Click inside a table first.");
+  for (let r = 0; r < t.rows.length; r++) {
+    const cell = document.createElement(r === 0 ? "th" : "td");
+    cell.textContent = r === 0 ? "Header" : "Cell"; t.rows[r].appendChild(cell);
+  }
+};
+window.insertGrid = () => {
+  const cells = Math.max(1, parseInt(prompt("How many cells?", "3"), 10) || 3);
+  let html = `<div class="wiki-grid">`;
+  for (let i = 0; i < cells; i++) html += `<div class="wiki-grid-cell"><p>Cell ${i+1}</p></div>`;
+  window.fmt("insertHTML", html + `</div><p></p>`);
+};
+function getActiveGrid() {
+  const sel = window.getSelection(); if (!sel.rangeCount) return null;
+  let n = sel.anchorNode;
+  while (n && n.id !== "ve-editor") { if (n.classList?.contains("wiki-grid")) return n; n = n.parentNode; }
+  return null;
+}
+window.addGridCell = () => {
+  const g = getActiveGrid(); if (!g) return alert("Click inside a Grid first.");
+  const c = document.createElement("div"); c.className = "wiki-grid-cell"; c.innerHTML = "<p>New cell</p>"; g.appendChild(c);
+};
+
+/* Translator */
+window.translateText = async () => {
+  const text = document.getElementById("tr-src").value.trim(); if (!text) return;
+  const out = document.getElementById("tr-out"); out.value = "Translating...";
+  try {
+    const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=ru|en`);
+    const data = await res.json();
+    out.value = data?.responseData?.translatedText || "Translation failed.";
+  } catch { out.value = "Network error while translating."; }
+};
+window.insertTranslation = () => {
+  const out = document.getElementById("tr-out").value.trim();
+  if (!out || out === "Translating...") return;
+  window.fmt("insertHTML", `<p>${out}</p>`);
+};
+</script>
+</body>
+</html>
