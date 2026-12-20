@@ -219,7 +219,7 @@
     .ve-toolbar button {
       background: var(--surface); color: var(--text); border: 1px solid var(--border);
       border-radius: 2px; padding: 4px 8px; font-size: 0.82rem; font-weight: 600;
-      cursor: pointer; font-family: inherit;
+      cursor: pointer; font-family: inherit; user-select: none;
     }
     .ve-toolbar button:hover { background: var(--btn-active); }
     #ve-editor {
@@ -228,11 +228,12 @@
     }
     #ve-editor:focus { border-color: var(--muted); }
 
-    /* Translator */
+    /* Hidden Translator (revealed by holding Italic button for 5s) */
     .translator-box {
       margin-top: 14px; padding: 12px; background: var(--bg);
-      border: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px;
+      border: 1px solid var(--border); display: none; flex-direction: column; gap: 8px;
     }
+    .translator-box.visible { display: flex; }
     .translator-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .translator-box textarea {
       width: 100%; min-height: 75px; background: var(--surface); color: var(--text);
@@ -346,7 +347,7 @@
 
     <div class="ve-toolbar">
       <button type="button" onclick="fmt('bold')"><b>B</b></button>
-      <button type="button" onclick="fmt('italic')"><i>I</i></button>
+      <button type="button" id="italic-btn" onclick="fmt('italic')"><i>I</i></button>
       <button type="button" onclick="fmt('underline')"><u>U</u></button>
       <button type="button" onclick="fmtBlock('H2')">H2</button>
       <button type="button" onclick="fmtBlock('H3')">H3</button>
@@ -371,7 +372,7 @@
 
     <div id="ve-editor" class="content" contenteditable="true"></div>
 
-    <div class="translator-box">
+    <div class="translator-box" id="translator-box">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <strong style="font-size:0.9rem;">Translator (Russian → English)</strong>
         <div style="display:flex; gap:6px;">
@@ -386,7 +387,7 @@
     </div>
 
     <div class="editor-actions">
-      <button class="btn btn-primary" onclick="savePage(true)">Save to Firebase</button>
+      <button class="btn btn-primary" onclick="savePage(true)">Save to server</button>
       <button class="btn" onclick="savePage(false)">Save Locally</button>
       <button class="btn" onclick="cancelEdit()">Cancel</button>
       <button class="btn btn-danger" id="delete-btn" onclick="deletePage()">Delete Page</button>
@@ -470,7 +471,6 @@ const GAME_NAMES = {
   voxelia: "Voxelia"
 };
 
-/* Firebase keys cannot contain '/', so we encode '/' as '__' in DB keys */
 const toKey = (path) => path.replace(/\//g, "__");
 const fromKey = (key) => key.replace(/__/g, "/");
 
@@ -578,6 +578,26 @@ let isEditing = false;
 let selectedEl = null;
 let lastScrollY = window.scrollY;
 
+/* Hidden Translator: hold Italic button for 5 seconds */
+let italicHoldTimer = null;
+const italicBtn = document.getElementById("italic-btn");
+const startItalicHold = () => {
+  clearTimeout(italicHoldTimer);
+  italicHoldTimer = setTimeout(() => {
+    const box = document.getElementById("translator-box");
+    const visible = box.classList.toggle("visible");
+    document.getElementById("editor-status").textContent = visible ? "Translator unlocked." : "Translator hidden.";
+  }, 5000);
+};
+const cancelItalicHold = () => clearTimeout(italicHoldTimer);
+
+italicBtn.addEventListener("mousedown", startItalicHold);
+italicBtn.addEventListener("mouseup", cancelItalicHold);
+italicBtn.addEventListener("mouseleave", cancelItalicHold);
+italicBtn.addEventListener("touchstart", startItalicHold, { passive: true });
+italicBtn.addEventListener("touchend", cancelItalicHold);
+italicBtn.addEventListener("touchcancel", cancelItalicHold);
+
 /* Theme */
 function applyTheme(dark) {
   document.body.classList.toggle("dark", dark);
@@ -663,8 +683,8 @@ document.addEventListener("click", (e) => {
   }
 });
 
-/* Load from Firebase (real-time listener on wiki_pages ONLY) */
-async function initFirebase() {
+/* Load from server (real-time listener on wiki_pages ONLY) */
+async function initServer() {
   try {
     const snap = await get(wikiRef);
     if (!snap.exists()) {
@@ -673,7 +693,7 @@ async function initFirebase() {
       await set(wikiRef, seed);
     }
   } catch (e) {
-    console.error("Firebase init error:", e);
+    console.error("Server init error:", e);
   }
 
   onValue(wikiRef, (snap) => {
@@ -788,6 +808,7 @@ function openEditor() {
   document.getElementById("ve-editor").innerHTML = page.content || "<p></p>";
   document.getElementById("delete-btn").style.display = currentPath === "home" ? "none" : "inline-block";
   document.getElementById("editor-status").textContent = "";
+  document.getElementById("translator-box").classList.remove("visible");
   document.getElementById("home-search-wrap").style.display = "none";
   document.getElementById("view-area").style.display = "none";
   document.getElementById("editor-wrap").style.display = "block";
@@ -795,7 +816,7 @@ function openEditor() {
 }
 window.cancelEdit = () => handleRoute();
 
-window.savePage = async (pushFB) => {
+window.savePage = async (pushToServer) => {
   if (selectedEl) { selectedEl.classList.remove("selected-el"); selectedEl = null; }
   const data = {
     game: document.getElementById("edit-game").value,
@@ -805,14 +826,14 @@ window.savePage = async (pushFB) => {
   pages[currentPath] = data;
 
   const status = document.getElementById("editor-status");
-  if (pushFB) {
-    status.textContent = "Saving to Firebase...";
+  if (pushToServer) {
+    status.textContent = "Saving to server...";
     try {
       await set(ref(db, `wiki_pages/${toKey(currentPath)}`), data);
-      status.textContent = "Saved! Live for everyone.";
+      status.textContent = "Saved to server! Live for everyone.";
       setTimeout(() => handleRoute(), 400);
     } catch (e) {
-      status.textContent = "Firebase error: " + e.message;
+      status.textContent = "Server error: " + e.message;
     }
   } else {
     handleRoute();
@@ -1011,7 +1032,7 @@ window.insertTranslation = () => {
 };
 
 window.addEventListener("hashchange", handleRoute);
-initFirebase();
+initServer();
 </script>
 </body>
 </html>
