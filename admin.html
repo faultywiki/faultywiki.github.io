@@ -216,9 +216,10 @@
   <div class="modal-box">
     <h3>GitHub API Settings</h3>
     <input type="text" id="gh-owner" placeholder="GitHub username" />
-    <input type="text" id="gh-repo" placeholder="Repo name (e.g. faultywiki.github.io)" />
-    <input type="text" id="gh-branch" placeholder="Branch (main)" value="main" />
+    <input type="text" id="gh-repo" placeholder="Repo name" />
+    <input type="text" id="gh-branch" placeholder="Branch (main)" />
     <input type="password" id="gh-token" placeholder="Personal Access Token (ghp_...)" />
+    <div style="font-size:0.8rem; color:var(--muted);">Сохраняется только в этом браузере (localStorage).</div>
     <div style="display:flex; gap:8px; justify-content:flex-end;">
       <button class="btn" onclick="closeGhModal()">Cancel</button>
       <button class="btn btn-primary" onclick="saveGhSettings()">Save</button>
@@ -250,9 +251,19 @@ import { getDatabase, ref, set, remove, onValue } from "https://www.gstatic.com/
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
 const firebaseConfig = {
-  // Вставь свой apiKey из Firebase Project Settings -> General -> Web API Key
-  databaseURL: "https://maxdimacookie-default-rtdb.europe-west1.firebasedatabase.app"
+  apiKey: "AIzaSyAObSWW42-CwYsizBtuaIUUOLbZod3b_CE",
+  authDomain: "maxdimacookie.firebaseapp.com",
+  databaseURL: "https://maxdimacookie-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "maxdimacookie",
+  storageBucket: "maxdimacookie.firebasestorage.app",
+  messagingSenderId: "36671410344",
+  appId: "1:36671410344:web:a799647c937b88bb5c729d"
 };
+
+const DEFAULT_GH_OWNER = "faultywiki";
+const DEFAULT_GH_REPO = "faultywiki.github.io";
+const DEFAULT_GH_BRANCH = "main";
+
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 const auth = getAuth(app);
@@ -268,6 +279,15 @@ let pages = {};
 let pending = {};
 let htmlExistsMap = {};
 let activePendingId = null;
+
+function getGhConfig() {
+  return {
+    owner: localStorage.getItem("fw_gh_owner") || DEFAULT_GH_OWNER,
+    repo: localStorage.getItem("fw_gh_repo") || DEFAULT_GH_REPO,
+    branch: localStorage.getItem("fw_gh_branch") || DEFAULT_GH_BRANCH,
+    token: localStorage.getItem("fw_gh_token") || ""
+  };
+}
 
 /* Theme */
 function applyTheme(dark) {
@@ -322,7 +342,6 @@ function renderStatusTable() {
   const tbody = document.getElementById("status-tbody");
   const rows = [];
 
-  // 1. Existing Firebase pages (HTML vs No HTML)
   Object.keys(pages).sort().forEach((path) => {
     const p = pages[path];
     const file = htmlFileFor(path);
@@ -344,7 +363,6 @@ function renderStatusTable() {
     `);
   });
 
-  // 2. Pending submissions
   Object.entries(pending).forEach(([id, item]) => {
     rows.push(`
       <tr>
@@ -364,12 +382,9 @@ function renderStatusTable() {
 }
 
 window.checkGitHubHtmlStatus = async () => {
-  const owner = localStorage.getItem("fw_gh_owner");
-  const repo = localStorage.getItem("fw_gh_repo");
-  const branch = localStorage.getItem("fw_gh_branch") || "main";
-  const token = localStorage.getItem("fw_gh_token");
+  const { owner, repo, branch, token } = getGhConfig();
   const status = document.getElementById("editor-status");
-  if (!owner || !repo || !token) return alert("Set GitHub API settings first.");
+  if (!token) return window.openGhModal();
   status.textContent = "Checking GitHub HTML files...";
   const headers = { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" };
   for (const path of Object.keys(pages)) {
@@ -442,11 +457,8 @@ function generateStaticHTML(path, data) {
 }
 
 async function pushHtmlToGitHub(path, data) {
-  const owner = localStorage.getItem("fw_gh_owner");
-  const repo = localStorage.getItem("fw_gh_repo");
-  const branch = localStorage.getItem("fw_gh_branch") || "main";
-  const token = localStorage.getItem("fw_gh_token");
-  if (!owner || !repo || !token) return { skipped: true };
+  const { owner, repo, branch, token } = getGhConfig();
+  if (!token) return { skipped: true };
 
   const filePath = htmlFileFor(path);
   const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`;
@@ -473,7 +485,7 @@ window.publishOnlyHtml = async (path) => {
   status.textContent = `Publishing HTML for ${path}...`;
   try {
     const res = await pushHtmlToGitHub(path, data);
-    if (res.skipped) return alert("Set GitHub API settings first.");
+    if (res.skipped) return window.openGhModal();
     renderStatusTable();
     status.textContent = `Published ${res.filePath} to GitHub!`;
   } catch (e) {
@@ -515,17 +527,18 @@ window.deleteCurrentPage = async () => {
 
 /* Modals */
 window.openGhModal = () => {
-  document.getElementById("gh-owner").value = localStorage.getItem("fw_gh_owner") || "";
-  document.getElementById("gh-repo").value = localStorage.getItem("fw_gh_repo") || "";
-  document.getElementById("gh-branch").value = localStorage.getItem("fw_gh_branch") || "main";
-  document.getElementById("gh-token").value = localStorage.getItem("fw_gh_token") || "";
+  const cfg = getGhConfig();
+  document.getElementById("gh-owner").value = cfg.owner;
+  document.getElementById("gh-repo").value = cfg.repo;
+  document.getElementById("gh-branch").value = cfg.branch;
+  document.getElementById("gh-token").value = cfg.token;
   document.getElementById("gh-modal").classList.add("open");
 };
 window.closeGhModal = () => document.getElementById("gh-modal").classList.remove("open");
 window.saveGhSettings = () => {
-  localStorage.setItem("fw_gh_owner", document.getElementById("gh-owner").value.trim());
-  localStorage.setItem("fw_gh_repo", document.getElementById("gh-repo").value.trim());
-  localStorage.setItem("fw_gh_branch", document.getElementById("gh-branch").value.trim() || "main");
+  localStorage.setItem("fw_gh_owner", document.getElementById("gh-owner").value.trim() || DEFAULT_GH_OWNER);
+  localStorage.setItem("fw_gh_repo", document.getElementById("gh-repo").value.trim() || DEFAULT_GH_REPO);
+  localStorage.setItem("fw_gh_branch", document.getElementById("gh-branch").value.trim() || DEFAULT_GH_BRANCH);
   localStorage.setItem("fw_gh_token", document.getElementById("gh-token").value.trim());
   window.closeGhModal();
   document.getElementById("editor-status").textContent = "GitHub API settings saved.";
