@@ -60,7 +60,6 @@
       border: 1px solid var(--border); font-family: inherit; font-size: 0.95rem;
     }
 
-    /* Status Overview Table */
     .status-section { margin-bottom: 24px; }
     .status-header {
       display: flex; justify-content: space-between; align-items: center;
@@ -126,17 +125,16 @@
 <body>
 
 <header class="topbar">
-  <a class="brand" href="index.html">Faulty Wiki — Admin</a>
+  <a class="brand" href="/">Faulty Wiki — Admin</a>
   <div class="topbar-right">
     <button class="btn" id="gh-btn" style="display:none;" onclick="openGhModal()">GitHub API</button>
     <button class="btn" id="logout-btn" style="display:none;" onclick="doLogout()">Sign Out</button>
     <button class="btn" onclick="toggleTheme()" id="theme-btn">Dark</button>
-    <a class="btn" href="index.html">Back to Wiki</a>
+    <a class="btn" href="/">Back to Wiki</a>
   </div>
 </header>
 
 <main>
-  <!-- Firebase Auth Login -->
   <div class="login-box" id="login-screen">
     <h2>Admin Sign In</h2>
     <input type="email" id="login-email" placeholder="Admin email" />
@@ -145,9 +143,7 @@
     <button class="btn btn-primary" onclick="doLogin()">Sign In</button>
   </div>
 
-  <!-- Admin Panel -->
   <div id="admin-panel" style="display:none;">
-    <!-- Pages Status Table -->
     <section class="status-section">
       <div class="status-header">
         <h2 style="margin:0;">Pages Status</h2>
@@ -162,7 +158,7 @@
             <th>Page Path</th>
             <th>Title</th>
             <th>Status</th>
-            <th>HTML File</th>
+            <th>Clean URL / File</th>
             <th>Actions</th>
           </tr>
         </thead>
@@ -174,7 +170,6 @@
 
     <hr style="border:none; border-top:1px solid var(--border-light); margin:24px 0;">
 
-    <!-- Editor -->
     <section>
       <div class="editor-meta">
         <input type="text" id="edit-path" placeholder="Path (e.g. fruitforager/fruits)" style="width:220px;" />
@@ -211,7 +206,6 @@
   </div>
 </main>
 
-<!-- GitHub API Modal -->
 <div class="modal" id="gh-modal">
   <div class="modal-box">
     <h3>GitHub API Settings</h3>
@@ -227,7 +221,6 @@
   </div>
 </div>
 
-<!-- New Page Modal -->
 <div class="modal" id="new-page-modal">
   <div class="modal-box">
     <h3>Create New Page</h3>
@@ -270,10 +263,11 @@ const auth = getAuth(app);
 const wikiRef = ref(db, "wiki_pages");
 const pendingRef = ref(db, "wiki_pending");
 
-const GAME_NAMES = { all: "Faulty Wiki", fruitforager: "Fruit Forager", fatalfloors: "Fatal Floors", voxelia: "Voxelia" };
 const toKey = (p) => p.replace(/\//g, "__");
 const fromKey = (k) => k.replace(/__/g, "/");
-const htmlFileFor = (p) => p === "home" ? "index.html" : (["fruitforager","fatalfloors","voxelia"].includes(p) ? `${p}/index.html` : `${p}.html`);
+// Clean URLs without .html: home -> index.html, everything else -> <path>/index.html
+const htmlFileFor = (p) => p === "home" ? "index.html" : `${p}/index.html`;
+const cleanUrlFor = (p) => p === "home" ? "/" : `/${p}/`;
 
 let pages = {};
 let pending = {};
@@ -287,6 +281,13 @@ function getGhConfig() {
     branch: localStorage.getItem("fw_gh_branch") || DEFAULT_GH_BRANCH,
     token: localStorage.getItem("fw_gh_token") || ""
   };
+}
+
+function getInitialPageParam() {
+  const params = new URLSearchParams(location.search);
+  const q = params.get("page");
+  if (q) return q.replace(/^\/+|\/+$/g, "");
+  return "home";
 }
 
 /* Theme */
@@ -314,8 +315,8 @@ onAuthStateChanged(auth, (user) => {
       if (snap.exists()) Object.entries(snap.val()).forEach(([k, v]) => { pages[fromKey(k)] = v; });
       renderStatusTable();
       if (!document.getElementById("edit-path").value) {
-        const hashP = location.hash.replace(/^#\/?/, "").replace(/\/+$/, "") || "home";
-        if (pages[hashP]) loadIntoEditor(hashP);
+        const startP = getInitialPageParam();
+        if (pages[startP]) loadIntoEditor(startP);
       }
     });
     onValue(pendingRef, (snap) => {
@@ -345,6 +346,7 @@ function renderStatusTable() {
   Object.keys(pages).sort().forEach((path) => {
     const p = pages[path];
     const file = htmlFileFor(path);
+    const url = cleanUrlFor(path);
     const hasHtml = htmlExistsMap[path];
     const badge = hasHtml
       ? `<span class="pill pill-ok">HTML Published</span>`
@@ -354,7 +356,7 @@ function renderStatusTable() {
         <td><code>${path}</code></td>
         <td>${p.title || path}</td>
         <td>${badge}</td>
-        <td><code>${file}</code></td>
+        <td><a href="${url}" target="_blank"><code>${url}</code></a><br><small style="color:var(--muted);">${file}</small></td>
         <td style="display:flex; gap:6px; flex-wrap:wrap;">
           <button class="btn" onclick="loadIntoEditor('${path}')">Edit</button>
           ${!hasHtml ? `<button class="btn btn-ok" onclick="publishOnlyHtml('${path}')">Publish HTML</button>` : ""}
@@ -422,11 +424,10 @@ window.rejectPending = async (id) => {
 };
 
 function generateStaticHTML(path, data) {
+  // Rewrite links to clean URLs without .html or #/
   const outContent = (data.content || "").replace(/href="#\/([^"]*)"/g, (_, p) => {
     const clean = p.replace(/\/+$/, "");
-    if (!clean) return 'href="/index.html"';
-    if (GAME_NAMES[clean]) return `href="/${clean}/index.html"`;
-    return `href="/${clean}.html"`;
+    return clean ? `href="/${clean}/"` : 'href="/"';
   });
   return `<!DOCTYPE html>
 <html lang="en">
@@ -448,7 +449,7 @@ function generateStaticHTML(path, data) {
 </head>
 <body>
   <main>
-    <p><a href="/index.html">Faulty Wiki</a> / ${path}</p>
+    <p><a href="/">Faulty Wiki</a> / ${path}</p>
     <h1>${data.title}</h1>
     <article>${outContent}</article>
   </main>
@@ -564,7 +565,7 @@ window.createNewPage = () => {
 /* Formatting */
 window.fmt = (cmd, val = null) => { document.getElementById("ve-editor").focus(); document.execCommand(cmd, false, val); };
 window.fmtBlock = (tag) => { document.getElementById("ve-editor").focus(); document.execCommand("formatBlock", false, tag); };
-window.insertLink = () => { const url = prompt("Enter URL:", "#/"); if (url) window.fmt("createLink", url); };
+window.insertLink = () => { const url = prompt("Enter URL:", "/"); if (url) window.fmt("createLink", url); };
 window.insertTable = () => {
   const rows = Math.max(1, parseInt(prompt("Rows:", "3"), 10) || 3);
   const cols = Math.max(1, parseInt(prompt("Columns:", "2"), 10) || 2);
