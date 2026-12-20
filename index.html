@@ -15,6 +15,7 @@
       --text: #202122;
       --muted: #54595d;
       --link: #0645ad;
+      --btn-bg: #f8f9fa;
       --btn-active: #e2e4e8;
       --accent-dark: #2c2f33;
     }
@@ -28,6 +29,7 @@
       --text: #e6e8ec;
       --muted: #9aa0a6;
       --link: #7ab3ff;
+      --btn-bg: #272a2f;
       --btn-active: #343840;
       --accent-dark: #e6e8ec;
     }
@@ -43,7 +45,6 @@
       transition: background 0.2s ease, color 0.2s ease;
     }
 
-    /* Dropdown Menu on Faulty Wiki logo */
     .brand-menu-wrap { position: relative; display: inline-flex; align-items: center; }
     .brand-btn {
       background: none; border: none; padding: 4px 6px; margin: 0;
@@ -76,7 +77,6 @@
     }
     .anim-item { opacity: 0; animation: fadeUp 0.36s ease forwards; }
 
-    /* Top Bar */
     header.topbar {
       position: fixed; top: 0; left: 0; right: 0; height: 54px;
       background: var(--surface); border-bottom: 1px solid var(--border);
@@ -97,7 +97,15 @@
     .game-link.active { background: var(--panel); color: var(--text); border-color: var(--border); }
     .game-link img { width: 18px; height: 18px; object-fit: contain; }
 
-    /* Main Article Container */
+    .btn {
+      background: var(--btn-bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 3px;
+      padding: 5px 12px; font-weight: 600; font-size: 0.88rem;
+      font-family: inherit; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; user-select: none;
+    }
+    .btn:hover { background: var(--btn-active); }
+
     main {
       max-width: 960px; margin: 72px auto 48px auto;
       background: var(--surface); border: 1px solid var(--border-light);
@@ -113,7 +121,6 @@
       border-bottom: 1px solid var(--border); padding-bottom: 6px; line-height: 1.2;
     }
 
-    /* Home Search Bar */
     .home-search-wrap { margin: 14px 0 20px 0; position: relative; }
     .home-search-input {
       width: 100%; padding: 10px 14px; font-size: 1rem; font-family: inherit;
@@ -136,7 +143,6 @@
     .search-result-item:hover { background: var(--panel); text-decoration: none; }
     .search-result-item span.sr-path { color: var(--muted); font-size: 0.82rem; font-weight: 400; }
 
-    /* Article Content */
     .content h2 {
       font-size: 1.45rem; font-weight: 700;
       border-bottom: 1px solid var(--border-light);
@@ -183,7 +189,6 @@
       padding: 1px 5px; border-radius: 2px; font-size: 0.9em;
     }
 
-    /* Mobile Bottom Bar */
     .mobile-bar {
       display: none; position: fixed; bottom: 0; left: 0; right: 0;
       height: 64px; background: var(--surface); border-top: 1px solid var(--border);
@@ -209,6 +214,7 @@
       header.topbar { display: none; }
       main { margin: 0; border: none; padding: 18px 16px 84px 16px; min-height: 100vh; }
       .mobile-bar { display: flex; }
+      #edit-btn { display: none !important; }
     }
   </style>
 </head>
@@ -237,6 +243,9 @@
         <img src="voxelia.png" alt="">Voxelia
       </a>
     </nav>
+  </div>
+  <div>
+    <a class="btn" id="edit-btn" href="editor.html">Edit</a>
   </div>
 </header>
 
@@ -375,6 +384,23 @@ window.addEventListener("scroll", () => {
   lastScrollY = curY;
 }, { passive: true });
 
+/* Right-click hold 5s on Edit button -> open admin.html */
+const editBtn = document.getElementById("edit-btn");
+let adminHoldTimer = null;
+if (editBtn) {
+  editBtn.addEventListener("mousedown", (e) => {
+    if (e.button !== 2) return;
+    clearTimeout(adminHoldTimer);
+    adminHoldTimer = setTimeout(() => {
+      const p = getHashPath();
+      window.location.href = `admin.html#/${p === "home" ? "" : p}`;
+    }, 5000);
+  });
+  editBtn.addEventListener("mouseup", () => clearTimeout(adminHoldTimer));
+  editBtn.addEventListener("mouseleave", () => clearTimeout(adminHoldTimer));
+  editBtn.addEventListener("contextmenu", (e) => e.preventDefault());
+}
+
 function getHashPath() {
   return location.hash.replace(/^#\/?/, "").replace(/\/+$/, "") || "home";
 }
@@ -403,6 +429,10 @@ function animateArticleElements() {
 function handleRoute() {
   const path = getHashPath();
   const page = pages[path];
+
+  if (editBtn) {
+    editBtn.href = `editor.html#/${path === "home" ? "" : path}`;
+  }
 
   document.getElementById("home-search-wrap").style.display = path === "home" ? "block" : "none";
   if (path === "home") {
