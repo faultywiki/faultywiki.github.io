@@ -152,6 +152,7 @@
           <button class="btn" onclick="triggerImportAllJSON()">Import All JSON</button>
           <button class="btn" onclick="exportAllJSON()">Export All JSON</button>
           <button class="btn" onclick="checkGitHubHtmlStatus()">Check GitHub HTML</button>
+          <button class="btn btn-ok" onclick="publishAllHtml()">Publish All HTML</button>
           <button class="btn" onclick="openNewPageModal()">+ New Page</button>
         </div>
       </div>
@@ -381,7 +382,7 @@ window.handleImportAllJSON = (event) => {
       await set(wikiRef, payload);
       htmlExistsMap = {};
       if (getGhConfig().token) window.checkGitHubHtmlStatus();
-      status.textContent = `Imported ${Object.keys(payload).length} pages successfully!`;
+      status.textContent = `Imported ${Object.keys(payload).length} pages! Click "Publish All HTML" to update GitHub pages.`;
     } catch (err) {
       alert("Import failed: " + err.message);
       status.textContent = "Import error.";
@@ -827,6 +828,29 @@ window.publishOnlyHtml = async (path) => {
   } catch (e) {
     status.textContent = "Error: " + e.message;
   }
+};
+
+window.publishAllHtml = async () => {
+  const { token } = getGhConfig();
+  if (!token) return window.openGhModal();
+  const list = Object.keys(pages).filter((p) => p !== "home");
+  if (!list.length) return alert("No pages to publish.");
+  if (!confirm(`Overwrite HTML files on GitHub for all ${list.length} pages?`)) return;
+
+  const status = document.getElementById("editor-status");
+  let done = 0;
+  for (const path of list) {
+    status.textContent = `Publishing HTML (${done + 1}/${list.length}): ${path}...`;
+    try {
+      await pushHtmlToGitHub(path, pages[path]);
+      done++;
+    } catch (e) {
+      status.textContent = `Error on ${path}: ${e.message}`;
+      return;
+    }
+  }
+  renderStatusTable();
+  status.textContent = `Done! Published ${done} HTML pages to GitHub.`;
 };
 
 window.saveAndPublish = async () => {
