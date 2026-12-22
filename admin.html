@@ -45,6 +45,7 @@
     .btn-primary { background: var(--accent-dark); color: var(--surface); border-color: var(--accent-dark); }
     .btn-ok { background: var(--ok); color: #fff; border-color: var(--ok); }
     .btn-danger { background: transparent; color: var(--danger); border-color: var(--danger); }
+    .btn-danger:hover { background: rgba(220,38,38,0.1); }
 
     main {
       max-width: 1020px; margin: 72px auto 48px auto; background: var(--surface);
@@ -148,10 +149,14 @@
       <div class="status-header">
         <h2 style="margin:0;">Pages Status</h2>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn" onclick="triggerImportAllJSON()">Import All JSON</button>
+          <button class="btn" onclick="exportAllJSON()">Export All JSON</button>
           <button class="btn" onclick="checkGitHubHtmlStatus()">Check GitHub HTML</button>
           <button class="btn" onclick="openNewPageModal()">+ New Page</button>
         </div>
       </div>
+      <input type="file" id="all-json-input" accept=".json,application/json" style="display:none" onchange="handleImportAllJSON(event)" />
+
       <table class="status-table">
         <thead>
           <tr>
@@ -343,6 +348,60 @@ window.doLogin = async () => {
 };
 window.doLogout = () => signOut(auth);
 
+/* Import / Export ALL Pages JSON */
+window.triggerImportAllJSON = () => document.getElementById("all-json-input").click();
+
+window.handleImportAllJSON = (event) => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    const status = document.getElementById("editor-status");
+    try {
+      const raw = JSON.parse(e.target.result);
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+        return alert("Invalid JSON format. Expected an object mapping paths to page data.");
+      }
+      const entries = Object.entries(raw);
+      if (!entries.length) return alert("JSON file is empty.");
+      if (!confirm(`Import ${entries.length} pages into Firebase? This will overwrite matching paths.`)) return;
+
+      status.textContent = `Importing ${entries.length} pages...`;
+      const payload = {};
+      for (const [keyOrPath, val] of entries) {
+        if (!val || typeof val !== "object") continue;
+        const cleanPath = fromKey(keyOrPath).replace(/^\/+|\/+$/g, "");
+        if (!cleanPath) continue;
+        payload[toKey(cleanPath)] = {
+          game: val.game || "all",
+          title: val.title || cleanPath,
+          content: val.content || ""
+        };
+      }
+      await set(wikiRef, payload);
+      htmlExistsMap = {};
+      if (getGhConfig().token) window.checkGitHubHtmlStatus();
+      status.textContent = `Imported ${Object.keys(payload).length} pages successfully!`;
+    } catch (err) {
+      alert("Import failed: " + err.message);
+      status.textContent = "Import error.";
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = "";
+};
+
+window.exportAllJSON = () => {
+  const blob = new Blob([JSON.stringify(pages, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "data.json";
+  a.click();
+  URL.revokeObjectURL(url);
+  document.getElementById("editor-status").textContent = "Exported data.json!";
+};
+
 /* Render Status Table */
 function renderStatusTable() {
   const tbody = document.getElementById("status-tbody");
@@ -371,6 +430,7 @@ function renderStatusTable() {
         <td style="display:flex; gap:6px; flex-wrap:wrap;">
           <button class="btn" onclick="loadIntoEditor('${path}')">Edit</button>
           ${!isHome && hasHtml === false ? `<button class="btn btn-ok" onclick="publishOnlyHtml('${path}')">Publish HTML</button>` : ""}
+          ${!isHome ? `<button class="btn btn-danger" onclick="deletePageByPath('${path}')">Delete</button>` : ""}
         </td>
       </tr>
     `);
@@ -432,6 +492,58 @@ window.rejectPending = async (id) => {
   await remove(ref(db, `wiki_pending/${id}`));
   if (activePendingId === id) activePendingId = null;
   document.getElementById("editor-status").textContent = "Submission rejected.";
+};
+
+/* Delete page from Firebase + table (+ optional GitHub HTML delete) */
+async function deleteHtmlFromGitHub(path) {
+  if (path === "home") return { skipped: true };
+  const { owner, repo, branch, token } = getGhConfig();
+  if (!token) return { skipped: true };
+
+  const filePath = htmlFileFor(path);
+  const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`;
+  const headers = { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" };
+
+  const check = await fetch(`${apiUrl}?ref=${branch}`, { headers });
+  if (!check.ok) return { skipped: true };
+  const j = await check.json();
+
+  const res = await fetch(apiUrl, {
+    method: "DELETE", headers,
+    body: JSON.stringify({ message: `Delete ${filePath}`, sha: j.sha, branch })
+  });
+  if (!res.ok) throw new Error(`GitHub DELETE ${res.status}`);
+  return { deleted: true, filePath };
+}
+
+window.deletePageByPath = async (path) => {
+  if (!path || path === "home") return;
+  if (!confirm(`Delete "${path}" from Firebase and the table?`)) return;
+  const status = document.getElementById("editor-status");
+  status.textContent = `Deleting ${path}...`;
+  try {
+    await remove(ref(db, `wiki_pages/${toKey(path)}`));
+    delete htmlExistsMap[path];
+    if (document.getElementById("edit-path").value.trim() === path) {
+      document.getElementById("edit-path").value = "";
+      document.getElementById("edit-title").value = "";
+      document.getElementById("ve-editor").innerHTML = "";
+    }
+    const { token } = getGhConfig();
+    if (token && confirm(`Also delete HTML file (${htmlFileFor(path)}) from GitHub?`)) {
+      await deleteHtmlFromGitHub(path);
+      status.textContent = `Deleted ${path} from Firebase & GitHub!`;
+    } else {
+      status.textContent = `Deleted ${path} from Firebase.`;
+    }
+  } catch (e) {
+    status.textContent = "Error: " + e.message;
+  }
+};
+
+window.deleteCurrentPage = () => {
+  const path = document.getElementById("edit-path").value.trim();
+  if (path) window.deletePageByPath(path);
 };
 
 function generateStaticHTML(path, data) {
@@ -740,15 +852,6 @@ window.saveAndPublish = async () => {
   } catch (e) {
     status.textContent = "Error: " + e.message;
   }
-};
-
-window.deleteCurrentPage = async () => {
-  const path = document.getElementById("edit-path").value.trim();
-  if (!path || path === "home") return;
-  if (!confirm(`Delete "${path}"?`)) return;
-  await remove(ref(db, `wiki_pages/${toKey(path)}`));
-  delete htmlExistsMap[path];
-  document.getElementById("editor-status").textContent = "Page deleted.";
 };
 
 /* Modals */
