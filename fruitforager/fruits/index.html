@@ -4,142 +4,59 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Fruits — Faulty Wiki</title>
-  <meta name="description" content="Fruits on Faulty Wiki, a community encyclopedia for FaultyMarkus games." />
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;900&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg: #f6f6f6; --surface: #ffffff; --panel: #eaecf0;
-      --border: #c8ccd1; --border-light: #e0e2e6;
-      --text: #202122; --muted: #54595d; --link: #0645ad;
-      --btn-bg: #f8f9fa; --btn-active: #e2e4e8; --accent-dark: #2c2f33;
-    }
-    body.dark {
-      --bg: #141517; --surface: #1e2023; --panel: #272a2f;
-      --border: #3a3f46; --border-light: #2e3238;
-      --text: #e6e8ec; --muted: #9aa0a6; --link: #7ab3ff;
-      --btn-bg: #272a2f; --btn-active: #343840; --accent-dark: #e6e8ec;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; font-family: 'Source Sans 3', system-ui, sans-serif;
-      background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.55;
-      transition: background 0.2s ease, color 0.2s ease;
-    }
-    header.topbar {
-      position: fixed; top: 0; left: 0; right: 0; height: 54px;
-      background: var(--surface); border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 20px; z-index: 60;
-    }
-    .topbar-left { display: flex; align-items: center; gap: 20px; }
-    .brand-menu-wrap { position: relative; display: inline-flex; align-items: center; }
-    .brand-btn {
-      background: none; border: none; padding: 4px 6px; margin: 0;
-      font-family: inherit; font-size: 1.35rem; font-weight: 900;
-      color: var(--text); letter-spacing: 0.4px; text-transform: uppercase; cursor: pointer;
-    }
-    .dropdown-menu {
-      display: none; position: absolute; background: var(--surface);
-      border: 1px solid var(--border); min-width: 185px;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.12); z-index: 120;
-      flex-direction: column; padding: 4px 0; border-radius: 4px;
-    }
-    .dropdown-menu.open { display: flex; }
-    .dropdown-menu.top-drop { top: 100%; left: 0; margin-top: 6px; }
-    .dropdown-menu.bottom-drop { bottom: 100%; left: 0; margin-bottom: 10px; }
-    .dropdown-item {
-      background: none; border: none; width: 100%; text-align: left;
-      padding: 9px 14px; font-family: inherit; font-size: 0.94rem;
-      font-weight: 600; color: var(--text); cursor: pointer;
-      text-decoration: none; display: flex; align-items: center; justify-content: space-between;
-    }
-    .dropdown-item:hover { background: var(--panel); }
-    .game-nav { display: flex; align-items: center; gap: 6px; }
-    .game-link {
-      display: flex; align-items: center; gap: 6px;
-      padding: 5px 10px; border-radius: 3px; color: var(--muted);
-      text-decoration: none; font-weight: 600; font-size: 0.92rem;
-      border: 1px solid transparent;
-    }
-    .game-link:hover, .game-link.active { background: var(--panel); color: var(--text); }
-    .game-link.active { border-color: var(--border); }
-    .game-link img { width: 18px; height: 18px; object-fit: contain; }
-    .btn {
-      background: var(--btn-bg); color: var(--text); border: 1px solid var(--border);
-      border-radius: 3px; padding: 5px 12px; font-weight: 600; font-size: 0.88rem;
-      font-family: inherit; cursor: pointer; text-decoration: none;
-      display: inline-flex; align-items: center; user-select: none;
-    }
-    .btn:hover { background: var(--btn-active); }
-    main {
-      max-width: 960px; margin: 72px auto 48px auto; background: var(--surface);
-      border: 1px solid var(--border-light); padding: 28px 36px; min-height: calc(100vh - 120px);
-    }
-    .breadcrumbs { font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
-    .breadcrumbs a { color: var(--muted); text-decoration: none; }
-    .breadcrumbs a:hover { text-decoration: underline; color: var(--text); }
-    h1.page-title {
-      margin: 0 0 14px 0; font-size: 2rem; font-weight: 700;
-      border-bottom: 1px solid var(--border); padding-bottom: 6px; line-height: 1.2;
-    }
-    .content h2 { font-size: 1.45rem; font-weight: 700; border-bottom: 1px solid var(--border-light); padding-bottom: 3px; margin-top: 24px; }
-    .content h3 { font-size: 1.15rem; font-weight: 700; margin-top: 18px; }
-    .content a { color: var(--link); text-decoration: none; }
-    .content a:hover { text-decoration: underline; }
-    .content img { max-width: 100%; height: auto; display: inline-block; vertical-align: middle; }
-    .content img.fill-parent { width: 100% !important; height: auto !important; display: block; }
-    .content a.wiki-btn {
-      display: inline-flex; align-items: center; justify-content: center;
-      padding: 6px 14px; margin: 4px 2px; background: var(--panel); color: var(--text);
-      border: 1px solid var(--border); border-radius: 3px; font-weight: 700; font-size: 0.92rem;
-    }
-    .content a.wiki-btn.fill-parent {
-      display: flex; width: 100%; aspect-ratio: 4.5 / 1; height: auto;
-      font-size: clamp(0.95rem, 2.2vw, 1.35rem); padding: 0 12px; margin: 6px 0;
-    }
-    .wiki-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 14px 0; align-items: start; }
-    .wiki-grid-cell {
-      border: 1px solid var(--border); background: var(--bg); padding: 12px;
-      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px;
-    }
-    .content table { border-collapse: collapse; width: 100%; margin: 14px 0; background: var(--surface); font-size: 0.95rem; }
-    .content th, .content td { border: 1px solid var(--border); padding: 7px 11px; text-align: left; vertical-align: top; }
-    .content th { background: var(--panel); font-weight: 700; }
-    .mobile-bar {
-      display: none; position: fixed; bottom: 0; left: 0; right: 0;
-      height: 64px; background: var(--surface); border-top: 1px solid var(--border);
-      padding: 6px 16px; align-items: center; justify-content: space-between; z-index: 60;
-    }
-    .mobile-brand-btn {
-      background: none; border: none; padding: 2px 4px; display: flex; flex-direction: column;
-      text-align: left; line-height: 0.95; font-weight: 900; font-size: 1.12rem;
-      color: var(--text); text-transform: uppercase; cursor: pointer; font-family: inherit;
-    }
-    .mobile-games { display: flex; align-items: center; gap: 12px; }
-    .mobile-game-btn {
-      width: 44px; height: 44px; border-radius: 6px; background: var(--panel);
-      border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; padding: 5px;
-    }
-    .mobile-game-btn.active { border-color: var(--accent-dark); }
-    .mobile-game-btn img { width: 100%; height: 100%; object-fit: contain; }
-    @media (max-width: 768px) {
-      header.topbar { display: none; }
-      main { margin: 0; border: none; padding: 18px 16px 84px 16px; min-height: 100vh; }
-      .mobile-bar { display: flex; }
-      #edit-btn { display: none !important; }
-    }
+    :root { --bg:#f6f6f6; --surface:#fff; --panel:#eaecf0; --border:#c8ccd1; --border-light:#e0e2e6; --text:#202122; --muted:#54595d; --link:#0645ad; --btn-bg:#f8f9fa; --btn-active:#e2e4e8; --accent-dark:#2c2f33; }
+    body.dark { --bg:#141517; --surface:#1e2023; --panel:#272a2f; --border:#3a3f46; --border-light:#2e3238; --text:#e6e8ec; --muted:#9aa0a6; --link:#7ab3ff; --btn-bg:#272a2f; --btn-active:#343840; --accent-dark:#e6e8ec; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:'Source Sans 3',system-ui,sans-serif; background:var(--bg); color:var(--text); font-size:16px; line-height:1.55; transition:background .2s,color .2s; }
+    header.topbar { position:fixed; top:0; left:0; right:0; height:54px; background:var(--surface); border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; padding:0 20px; z-index:60; }
+    .topbar-left { display:flex; align-items:center; gap:20px; }
+    .brand-menu-wrap { position:relative; display:inline-flex; align-items:center; }
+    .brand-btn { background:none; border:none; padding:4px 6px; font-family:inherit; font-size:1.35rem; font-weight:900; color:var(--text); text-transform:uppercase; cursor:pointer; }
+    .dropdown-menu { display:none; position:absolute; background:var(--surface); border:1px solid var(--border); min-width:185px; box-shadow:0 6px 18px rgba(0,0,0,.12); z-index:120; flex-direction:column; padding:4px 0; border-radius:4px; }
+    .dropdown-menu.open { display:flex; }
+    .dropdown-menu.top-drop { top:100%; left:0; margin-top:6px; }
+    .dropdown-menu.bottom-drop { bottom:100%; left:0; margin-bottom:10px; }
+    .dropdown-item { background:none; border:none; width:100%; text-align:left; padding:9px 14px; font-family:inherit; font-size:.94rem; font-weight:600; color:var(--text); cursor:pointer; text-decoration:none; display:flex; align-items:center; justify-content:space-between; }
+    .dropdown-item:hover { background:var(--panel); }
+    .game-nav { display:flex; align-items:center; gap:6px; }
+    .game-link { display:flex; align-items:center; gap:6px; padding:5px 10px; border-radius:3px; color:var(--muted); text-decoration:none; font-weight:600; font-size:.92rem; border:1px solid transparent; }
+    .game-link:hover, .game-link.active { background:var(--panel); color:var(--text); }
+    .game-link.active { border-color:var(--border); }
+    .game-link img { width:18px; height:18px; object-fit:contain; }
+    .btn { background:var(--btn-bg); color:var(--text); border:1px solid var(--border); border-radius:3px; padding:5px 12px; font-weight:600; font-size:.88rem; font-family:inherit; cursor:pointer; text-decoration:none; }
+    main { max-width:960px; margin:72px auto 48px auto; background:var(--surface); border:1px solid var(--border-light); padding:28px 36px; min-height:calc(100vh - 120px); }
+    .breadcrumbs { font-size:.85rem; color:var(--muted); margin-bottom:6px; }
+    .breadcrumbs a { color:var(--muted); text-decoration:none; }
+    h1.page-title { margin:0 0 14px 0; font-size:2rem; font-weight:700; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    .content h2 { font-size:1.45rem; font-weight:700; border-bottom:1px solid var(--border-light); padding-bottom:3px; margin-top:24px; }
+    .content a { color:var(--link); text-decoration:none; }
+    .content img { max-width:100%; height:auto; }
+    .content img.fill-parent { width:100%!important; height:auto!important; display:block; }
+    .content a.wiki-btn { display:inline-flex; align-items:center; justify-content:center; padding:6px 14px; margin:4px 2px; background:var(--panel); color:var(--text); border:1px solid var(--border); border-radius:3px; font-weight:700; font-size:.92rem; }
+    .content a.wiki-btn.fill-parent { display:flex; width:100%; aspect-ratio:4.5/1; font-size:clamp(.95rem,2.2vw,1.35rem); margin:6px 0; }
+    .wiki-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin:14px 0; }
+    .wiki-grid-cell { border:1px solid var(--border); background:var(--bg); padding:12px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px; }
+    .content table { border-collapse:collapse; width:100%; margin:14px 0; }
+    .content th, .content td { border:1px solid var(--border); padding:7px 11px; text-align:left; vertical-align:top; }
+    .content th { background:var(--panel); }
+    .mobile-bar { display:none; position:fixed; bottom:0; left:0; right:0; height:64px; background:var(--surface); border-top:1px solid var(--border); padding:6px 16px; align-items:center; justify-content:space-between; z-index:60; }
+    .mobile-brand-btn { background:none; border:none; display:flex; flex-direction:column; text-align:left; line-height:.95; font-weight:900; font-size:1.12rem; color:var(--text); text-transform:uppercase; font-family:inherit; }
+    .mobile-games { display:flex; gap:12px; }
+    .mobile-game-btn { width:44px; height:44px; border-radius:6px; background:var(--panel); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; padding:5px; }
+    .mobile-game-btn img { width:100%; height:100%; object-fit:contain; }
+    @media (max-width:768px) { header.topbar{display:none;} main{margin:0;border:none;padding:18px 16px 84px;} .mobile-bar{display:flex;} #edit-btn{display:none!important;} }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-left">
       <div class="brand-menu-wrap">
-        <button class="brand-btn" onclick="toggleBrandMenu(event, 'desktop-menu')">Faulty Wiki</button>
+        <button class="brand-btn" onclick="toggleBrandMenu(event,'desktop-menu')">Faulty Wiki</button>
         <div class="dropdown-menu top-drop" id="desktop-menu">
           <a class="dropdown-item" href="/">Main Page</a>
-          <button class="dropdown-item" onclick="toggleTheme()">
-            <span>Theme</span><span id="theme-label-desktop" style="color:var(--muted); font-size:0.82rem;">Light</span>
-          </button>
+          <button class="dropdown-item" onclick="toggleTheme()"><span>Theme</span><span id="theme-label-desktop" style="color:var(--muted);font-size:.82rem;">Light</span></button>
         </div>
       </div>
       <nav class="game-nav">
@@ -148,120 +65,19 @@
         <a class="game-link " href="/voxelia/"><img src="/voxelia.png" alt="">Voxelia</a>
       </nav>
     </div>
-    <div>
-      <a class="btn" id="edit-btn" href="/editor.html#/fruitforager/fruits">Edit</a>
-    </div>
+    <div><a class="btn" id="edit-btn" href="/editor.html#/fruitforager/fruits">Edit</a></div>
   </header>
-
   <main>
     <div class="breadcrumbs"><a href="/">Faulty Wiki</a> / <a href="/fruitforager/">Fruit Forager</a> / fruits</div>
     <h1 class="page-title">Fruits</h1>
-    <article class="content"><h2>About</h2>
-<p><b>Fruits</b> are the primary feature of Fruit Forager. They can be collected by players to be sold for coins and experience (XP), which are used to unlock new gear, areas, and base decorations.</p>
-
-<h2>Rarities</h2>
-<ul>
-  <li><b>Common</b> — Gray</li>
-  <li><b>Uncommon</b> — Pale Green</li>
-  <li><b>Rare</b> — Pale Orange</li>
-  <li><b>Epic</b> — Purple</li>
-  <li><b>Legendary</b> — Yellow</li>
-  <li><b>Mythic</b> — Cyan</li>
-  <li><b>Unique</b> — Hot Pink</li>
-  <li><b>Consumable</b> — Azure</li>
-  <li><b>Limited</b> — Dark Blue</li>
-</ul>
-
-<h2>Table</h2>
-<table>
-  <thead>
-    <tr><th>Image</th><th>Fruit</th><th>Rarity</th><th>Value</th><th>Grow Time</th><th>Zone</th></tr>
-  </thead>
-  <tbody>
-    <tr><td></td><td>Apple</td><td>[COMMON]</td><td>$2</td><td>2:00</td><td>Zone 0</td></tr>
-    <tr><td></td><td>Green Apple</td><td>[UNCOMMON]</td><td>$4</td><td>2:50</td><td>Zone 0</td></tr>
-    <tr><td></td><td>Sugar Apple</td><td>[EPIC]</td><td>$37</td><td>4:45</td><td>Zone 0</td></tr>
-    <tr><td></td><td>Pear</td><td>[UNCOMMON]</td><td>$3</td><td>2:50</td><td>Zone 0</td></tr>
-    <tr><td></td><td>Crimson Pear</td><td>[RARE]</td><td>$12</td><td>5:50</td><td>Zone 0</td></tr>
-    <tr><td></td><td>Banana</td><td>[UNCOMMON]</td><td>$14</td><td>TBD</td><td>Zone 5</td></tr>
-    <tr><td></td><td>Embum Banana</td><td>[RARE]</td><td>$22</td><td>TBD</td><td>Zone 5</td></tr>
-    <tr><td></td><td>Java Banana</td><td>[EPIC]</td><td>$84</td><td>TBD</td><td>Zone 5</td></tr>
-    <tr><td></td><td>Lemon</td><td>[UNCOMMON]</td><td>$18</td><td>TBD</td><td>Zone 5</td></tr>
-    <tr><td></td><td>Lime</td><td>[RARE]</td><td>$34</td><td>TBD</td><td>Zone 5</td></tr>
-    <tr><td></td><td>Blood Lime</td><td>[EPIC]</td><td>$102</td><td>TBD</td><td>Zone 5</td></tr>
-    <tr><td></td><td>Pink Lemon</td><td>[LEGENDARY]</td><td>$841</td><td>TBD</td><td>Zone 5</td></tr>
-    <tr><td></td><td>Cactus Fruit</td><td>[RARE]</td><td>$24</td><td>TBD</td><td>Zone 5</td></tr>
-    <tr><td></td><td>Opuntia Fruit</td><td>[EPIC]</td><td>$112</td><td>TBD</td><td>Zone 5</td></tr>
-    <tr><td></td><td>Kiwi</td><td>[UNCOMMON]</td><td>$36</td><td>TBD</td><td>Zone 10</td></tr>
-    <tr><td></td><td>Hardy Kiwi</td><td>[RARE]</td><td>$51</td><td>TBD</td><td>Zone 10</td></tr>
-    <tr><td></td><td>Jingold Kiwi</td><td>[EPIC]</td><td>$122</td><td>TBD</td><td>Zone 10</td></tr>
-    <tr><td></td><td>Giant Kiwi</td><td>[LEGENDARY]</td><td>$1073</td><td>2:00:00</td><td>Zone 10</td></tr>
-    <tr><td></td><td>Plum</td><td>[RARE]</td><td>$46</td><td>TBD</td><td>Zone 10</td></tr>
-    <tr><td></td><td>Jambolan Plum</td><td>[EPIC]</td><td>$158</td><td>TBD</td><td>Zone 10</td></tr>
-    <tr><td></td><td>Orange</td><td>[RARE]</td><td>$56</td><td>TBD</td><td>Zone 15</td></tr>
-    <tr><td></td><td>Blood Orange</td><td>[EPIC]</td><td>$143</td><td>TBD</td><td>Zone 15</td></tr>
-    <tr><td></td><td>Bergamot Orange</td><td>[LEGENDARY]</td><td>$782</td><td>TBD</td><td>Zone 15</td></tr>
-    <tr><td></td><td>Cacao</td><td>[RARE]</td><td>$87</td><td>TBD</td><td>Zone 15B</td></tr>
-    <tr><td></td><td>Criollo Cacao</td><td>[EPIC]</td><td>$201</td><td>TBD</td><td>Zone 15B</td></tr>
-    <tr><td></td><td>Trinitario Cacao</td><td>[LEGENDARY]</td><td>$1873</td><td>TBD</td><td>Zone 15B</td></tr>
-    <tr><td></td><td>Pomegranate</td><td>[RARE]</td><td>$97</td><td>TBD</td><td>Zone 15B</td></tr>
-    <tr><td></td><td>Akdona Pomegranate</td><td>[EPIC]</td><td>$238</td><td>TBD</td><td>Zone 15B</td></tr>
-    <tr><td></td><td>Dholka Pomegranate</td><td>[LEGENDARY]</td><td>$1937</td><td>TBD</td><td>Zone 15B</td></tr>
-    <tr><td></td><td>Papaya</td><td>[RARE]</td><td>$113</td><td>TBD</td><td>Zone 15B</td></tr>
-    <tr><td></td><td>Carica Papaya</td><td>[EPIC]</td><td>$379</td><td>TBD</td><td>Zone 15B</td></tr>
-    <tr><td></td><td>Dragonfruit</td><td>[RARE]</td><td>$76</td><td>TBD</td><td>Zone 20</td></tr>
-    <tr><td></td><td>Palora Dragonfruit</td><td>[EPIC]</td><td>$164</td><td>TBD</td><td>Zone 20</td></tr>
-    <tr><td></td><td>Mutated Dragonfruit</td><td>[LEGENDARY]</td><td>$1782</td><td>TBD</td><td>Zone 20</td></tr>
-    <tr><td></td><td>Fig</td><td>[RARE]</td><td>$98</td><td>TBD</td><td>Zone 25</td></tr>
-    <tr><td></td><td>Kadota Fig</td><td>[EPIC]</td><td>$197</td><td>TBD</td><td>Zone 25</td></tr>
-    <tr><td></td><td>Florentine Fig</td><td>[LEGENDARY]</td><td>$1385</td><td>TBD</td><td>Zone 25</td></tr>
-    <tr><td></td><td>Worsboom</td><td>[RARE]</td><td>$106</td><td>TBD</td><td>Zone 30</td></tr>
-    <tr><td></td><td>Xylophia Worsboom</td><td>[EPIC]</td><td>$243</td><td>TBD</td><td>Zone 30</td></tr>
-    <tr><td></td><td>Kigelia Worsboom</td><td>[LEGENDARY]</td><td>$1542</td><td>TBD</td><td>Zone 30</td></tr>
-    <tr><td></td><td>Tarap</td><td>[RARE]</td><td>$158</td><td>TBD</td><td>Zone T</td></tr>
-    <tr><td></td><td>Madu Tarap</td><td>[EPIC]</td><td>$373</td><td>TBD</td><td>Zone T</td></tr>
-    <tr><td></td><td>Susu Tarap</td><td>[LEGENDARY]</td><td>$1963</td><td>TBD</td><td>Zone T</td></tr>
-    <tr><td></td><td>Tourmaline Tarap</td><td>[MYTHIC]</td><td>$5838</td><td>6:00:00</td><td>Zone T</td></tr>
-    <tr><td></td><td>Angel Apple</td><td>[MYTHIC]</td><td>$2107</td><td>6:50</td><td>Greater Forest</td></tr>
-    <tr><td></td><td>Kraken Kiwi</td><td>[MYTHIC]</td><td>$3753</td><td>TBD</td><td>Greater Tundra</td></tr>
-    <tr><td></td><td>Dread Dragonfruit</td><td>[MYTHIC]</td><td>$4220</td><td>TBD</td><td>Greater Volcano</td></tr>
-    <tr><td></td><td>Mangosteen</td><td>[UNIQUE]</td><td>$1654</td><td>TBD</td><td>-</td></tr>
-    <tr><td></td><td>Kiwano</td><td>[UNIQUE]</td><td>$1877</td><td>TBD</td><td>-</td></tr>
-    <tr><td></td><td>Lychee</td><td>[UNIQUE]</td><td>$2089</td><td>TBD</td><td>-</td></tr>
-    <tr><td></td><td>Snowbloom</td><td>[LIMITED]</td><td>$548</td><td>TBD</td><td>-</td></tr>
-  </tbody>
-</table>
-
-<h3>Profitability ($/h)</h3>
-<ul>
-  <li><b>Papaya</b> — $2,712/h</li>
-  <li><b>Pomegranate</b> — $2,328/h</li>
-  <li><b>Snowbloom</b> — $2,320/h</li>
-  <li><b>Cacao</b> — $2,088/h</li>
-  <li><b>Worsboom</b> — $1,272/h</li>
-  <li><b>Tarap</b> — $1,264/h</li>
-  <li><b>Fig</b> — $1,176/h</li>
-  <li><b>Orange</b> — $952/h</li>
-  <li><b>Dragonfruit</b> — $912/h</li>
-</ul>
-
-<h2>Facts</h2>
-<ol>
-  <li>Apple and Snowbloom are the only fruits in their respective rarities ([COMMON] and [LIMITED]).</li>
-  <li>Giant Kiwi and Tourmaline Tarap are guaranteed to grow at specific intervals, and nothing else can grow in their place.</li>
-  <li>If there is no one in the Greater Forest while the Angel Apple is growing, the fruit will simply disappear. (TBC)</li>
-  <li>The regular Apple Tree is the only standard tree that cannot drop a [UNIQUE] fruit.</li>
-</ol></article>
+    <article class="content"><p>Fruits are the core collectible of Fruit Forager. Selling fruits grants Coins, XP, and Tickets (for Rare+ fruits).</p><h2>Ticket Rewards by Rarity</h2><table><tr><th>Rarity</th><th>Ticket Reward</th></tr><tr><td>Rare</td><td>Chance to award 1 Ticket</td></tr><tr><td>Epic</td><td>Guaranteed 1 Ticket</td></tr><tr><td>Legendary</td><td>Guaranteed 2 Tickets</td></tr><tr><td>Mythic</td><td>Guaranteed 3 Tickets</td></tr><tr><td>Unique</td><td>Guaranteed 5 Tickets</td></tr></table><h2>All Fruits by Zone</h2><table><tr><th>Zone</th><th>Fruit</th><th>Rarity</th><th>Base Price</th></tr><tr><td>Forest (0)</td><td><a href="/fruitforager/fruits/apple/">Apple</a></td><td>Common</td><td>2</td></tr><tr><td>Forest (0)</td><td><a href="/fruitforager/fruits/green-apple/">Green Apple</a></td><td>Uncommon</td><td>4</td></tr><tr><td>Forest (0)</td><td><a href="/fruitforager/fruits/sugar-apple/">Sugar Apple</a></td><td>Epic</td><td>37</td></tr><tr><td>Forest (0)</td><td><a href="/fruitforager/fruits/pear/">Pear</a></td><td>Uncommon</td><td>3</td></tr><tr><td>Forest (0)</td><td><a href="/fruitforager/fruits/crimson-pear/">Crimson Pear</a></td><td>Rare</td><td>12</td></tr><tr><td>Desert (5)</td><td><a href="/fruitforager/fruits/banana/">Banana</a></td><td>Uncommon</td><td>14</td></tr><tr><td>Desert (5)</td><td><a href="/fruitforager/fruits/embum-banana/">Embum Banana</a></td><td>Rare</td><td>22</td></tr><tr><td>Desert (5)</td><td><a href="/fruitforager/fruits/java-banana/">Java Banana</a></td><td>Epic</td><td>84</td></tr><tr><td>Desert (5)</td><td><a href="/fruitforager/fruits/lemon/">Lemon</a></td><td>Uncommon</td><td>18</td></tr><tr><td>Desert (5)</td><td><a href="/fruitforager/fruits/lime/">Lime</a></td><td>Rare</td><td>34</td></tr><tr><td>Desert (5)</td><td><a href="/fruitforager/fruits/blood-lime/">Blood Lime</a></td><td>Epic</td><td>102</td></tr><tr><td>Desert (5)</td><td><a href="/fruitforager/fruits/pink-lemon/">Pink Lemon</a></td><td>Legendary</td><td>841</td></tr><tr><td>Desert (5)</td><td><a href="/fruitforager/fruits/cactus-fruit/">Cactus Fruit</a></td><td>Rare</td><td>24</td></tr><tr><td>Desert (5)</td><td><a href="/fruitforager/fruits/opuntia-fruit/">Opuntia Fruit</a></td><td>Epic</td><td>112</td></tr><tr><td>Tundra (10)</td><td><a href="/fruitforager/fruits/kiwi/">Kiwi</a></td><td>Uncommon</td><td>36</td></tr><tr><td>Tundra (10)</td><td><a href="/fruitforager/fruits/hardy-kiwi/">Hardy Kiwi</a></td><td>Rare</td><td>51</td></tr><tr><td>Tundra (10)</td><td><a href="/fruitforager/fruits/jingold-kiwi/">Jingold Kiwi</a></td><td>Epic</td><td>122</td></tr><tr><td>Tundra (10)</td><td><a href="/fruitforager/fruits/giant-kiwi/">Giant Kiwi</a></td><td>Legendary</td><td>1073</td></tr><tr><td>Tundra (10)</td><td><a href="/fruitforager/fruits/plum/">Plum</a></td><td>Rare</td><td>46</td></tr><tr><td>Tundra (10)</td><td><a href="/fruitforager/fruits/jambolan-plum/">Jambolan Plum</a></td><td>Epic</td><td>158</td></tr><tr><td>Autumn Forest (15)</td><td><a href="/fruitforager/fruits/orange/">Orange</a></td><td>Rare</td><td>56</td></tr><tr><td>Autumn Forest (15)</td><td><a href="/fruitforager/fruits/blood-orange/">Blood Orange</a></td><td>Epic</td><td>143</td></tr><tr><td>Autumn Forest (15)</td><td><a href="/fruitforager/fruits/bergamot-orange/">Bergamot Orange</a></td><td>Legendary</td><td>782</td></tr><tr><td>The Mines (15B)</td><td><a href="/fruitforager/fruits/cacao/">Cacao</a></td><td>Rare</td><td>87</td></tr><tr><td>The Mines (15B)</td><td><a href="/fruitforager/fruits/criollo-cacao/">Criollo Cacao</a></td><td>Epic</td><td>201</td></tr><tr><td>The Mines (15B)</td><td><a href="/fruitforager/fruits/trinitario-cacao/">Trinitario Cacao</a></td><td>Legendary</td><td>1873</td></tr><tr><td>The Mines (15B)</td><td><a href="/fruitforager/fruits/pomegranate/">Pomegranate</a></td><td>Rare</td><td>97</td></tr><tr><td>The Mines (15B)</td><td><a href="/fruitforager/fruits/akdona-pomegranate/">Akdona Pomegranate</a></td><td>Epic</td><td>238</td></tr><tr><td>The Mines (15B)</td><td><a href="/fruitforager/fruits/dholka-pomegranate/">Dholka Pomegranate</a></td><td>Legendary</td><td>1937</td></tr><tr><td>The Mines (15B)</td><td><a href="/fruitforager/fruits/papaya/">Papaya</a></td><td>Rare</td><td>113</td></tr><tr><td>The Mines (15B)</td><td><a href="/fruitforager/fruits/carica-papaya/">Carica Papaya</a></td><td>Epic</td><td>379</td></tr><tr><td>Volcano (20)</td><td><a href="/fruitforager/fruits/dragonfruit/">Dragonfruit</a></td><td>Rare</td><td>76</td></tr><tr><td>Volcano (20)</td><td><a href="/fruitforager/fruits/palora-dragonfruit/">Palora Dragonfruit</a></td><td>Epic</td><td>164</td></tr><tr><td>Volcano (20)</td><td><a href="/fruitforager/fruits/mutated-dragonfruit/">Mutated Dragonfruit</a></td><td>Legendary</td><td>1782</td></tr><tr><td>Mystic Forest (25)</td><td><a href="/fruitforager/fruits/fig/">Fig</a></td><td>Rare</td><td>98</td></tr><tr><td>Mystic Forest (25)</td><td><a href="/fruitforager/fruits/kadota-fig/">Kadota Fig</a></td><td>Epic</td><td>197</td></tr><tr><td>Mystic Forest (25)</td><td><a href="/fruitforager/fruits/florentine-fig/">Florentine Fig</a></td><td>Legendary</td><td>1385</td></tr><tr><td>Crystal Cliff (30)</td><td><a href="/fruitforager/fruits/worsboom/">Worsboom</a></td><td>Rare</td><td>106</td></tr><tr><td>Crystal Cliff (30)</td><td><a href="/fruitforager/fruits/xylophia-worsboom/">Xylophia Worsboom</a></td><td>Epic</td><td>243</td></tr><tr><td>Crystal Cliff (30)</td><td><a href="/fruitforager/fruits/kigelia-worsboom/">Kigelia Worsboom</a></td><td>Legendary</td><td>1542</td></tr><tr><td>Zone T</td><td><a href="/fruitforager/fruits/tarap/">Tarap</a></td><td>Rare</td><td>158</td></tr><tr><td>Zone T</td><td><a href="/fruitforager/fruits/madu-tarap/">Madu Tarap</a></td><td>Epic</td><td>373</td></tr><tr><td>Zone T</td><td><a href="/fruitforager/fruits/susu-tarap/">Susu Tarap</a></td><td>Legendary</td><td>1963</td></tr><tr><td>Zone T</td><td><a href="/fruitforager/fruits/tourmaline-tarap/">Tourmaline Tarap</a></td><td>Mythic</td><td>5838</td></tr><tr><td>Greater Forest</td><td><a href="/fruitforager/fruits/angel-apple/">Angel Apple</a></td><td>Mythic</td><td>2107</td></tr><tr><td>Greater Tundra</td><td><a href="/fruitforager/fruits/kraken-kiwi/">Kraken Kiwi</a></td><td>Mythic</td><td>3753</td></tr><tr><td>Greater Volcano</td><td><a href="/fruitforager/fruits/dread-dragonfruit/">Dread Dragonfruit</a></td><td>Mythic</td><td>4221</td></tr><tr><td>Unique (All)</td><td><a href="/fruitforager/fruits/mangosteen/">Mangosteen</a></td><td>Unique</td><td>1654</td></tr><tr><td>Unique (All)</td><td><a href="/fruitforager/fruits/kiwano/">Kiwano</a></td><td>Unique</td><td>1877</td></tr><tr><td>Unique (All)</td><td><a href="/fruitforager/fruits/lychee/">Lychee</a></td><td>Unique</td><td>2089</td></tr><tr><td>Limited (Winter)</td><td><a href="/fruitforager/fruits/snowbloom/">Snowbloom</a></td><td>Limited</td><td>548</td></tr></table></article>
   </main>
-
   <nav class="mobile-bar">
     <div class="brand-menu-wrap">
-      <button class="mobile-brand-btn" onclick="toggleBrandMenu(event, 'mobile-menu')"><span>Faulty</span><span>Wiki</span></button>
+      <button class="mobile-brand-btn" onclick="toggleBrandMenu(event,'mobile-menu')"><span>Faulty</span><span>Wiki</span></button>
       <div class="dropdown-menu bottom-drop" id="mobile-menu">
         <a class="dropdown-item" href="/">Main Page</a>
-        <button class="dropdown-item" onclick="toggleTheme()">
-          <span>Theme</span><span id="theme-label-mobile" style="color:var(--muted); font-size:0.82rem;">Light</span>
-        </button>
+        <button class="dropdown-item" onclick="toggleTheme()"><span>Theme</span><span id="theme-label-mobile" style="color:var(--muted);font-size:.82rem;">Light</span></button>
       </div>
     </div>
     <div class="mobile-games">
@@ -270,46 +86,15 @@
       <a class="mobile-game-btn " href="/voxelia/"><img src="/voxelia.png" alt="Voxelia"></a>
     </div>
   </nav>
-
   <script>
-    function applyTheme(dark) {
-      document.body.classList.toggle("dark", dark);
-      const label = dark ? "Dark" : "Light";
-      const ld = document.getElementById("theme-label-desktop");
-      const lm = document.getElementById("theme-label-mobile");
-      if (ld) ld.textContent = label;
-      if (lm) lm.textContent = label;
-    }
-    window.toggleTheme = () => {
-      const dark = !document.body.classList.contains("dark");
-      localStorage.setItem("faulty_wiki_theme", dark ? "dark" : "light");
-      applyTheme(dark);
-      closeMenus();
-    };
-    applyTheme(localStorage.getItem("faulty_wiki_theme") === "dark");
-
-    window.toggleBrandMenu = (e, id) => {
-      e.stopPropagation();
-      const m = document.getElementById(id);
-      const open = m.classList.contains("open");
-      closeMenus();
-      if (!open) m.classList.add("open");
-    };
-    function closeMenus() { document.querySelectorAll(".dropdown-menu").forEach(m => m.classList.remove("open")); }
-    document.addEventListener("click", (e) => { if (!e.target.closest(".brand-menu-wrap")) closeMenus(); });
-
-    const editBtn = document.getElementById("edit-btn");
-    let holdTimer = null;
-    if (editBtn) {
-      editBtn.addEventListener("mousedown", (e) => {
-        if (e.button !== 2) return;
-        clearTimeout(holdTimer);
-        holdTimer = setTimeout(() => { window.location.href = "/admin.html?page=fruitforager%2Ffruits"; }, 5000);
-      });
-      editBtn.addEventListener("mouseup", () => clearTimeout(holdTimer));
-      editBtn.addEventListener("mouseleave", () => clearTimeout(holdTimer));
-      editBtn.addEventListener("contextmenu", (e) => e.preventDefault());
-    }
+    function applyTheme(d){document.body.classList.toggle("dark",d);const l=d?"Dark":"Light";const a=document.getElementById("theme-label-desktop");const b=document.getElementById("theme-label-mobile");if(a)a.textContent=l;if(b)b.textContent=l;}
+    window.toggleTheme=()=>{const d=!document.body.classList.contains("dark");localStorage.setItem("faulty_wiki_theme",d?"dark":"light");applyTheme(d);closeMenus();};
+    applyTheme(localStorage.getItem("faulty_wiki_theme")==="dark");
+    window.toggleBrandMenu=(e,id)=>{e.stopPropagation();const m=document.getElementById(id);const o=m.classList.contains("open");closeMenus();if(!o)m.classList.add("open");};
+    function closeMenus(){document.querySelectorAll(".dropdown-menu").forEach(m=>m.classList.remove("open"));}
+    document.addEventListener("click",(e)=>{if(!e.target.closest(".brand-menu-wrap"))closeMenus();});
+    const eb=document.getElementById("edit-btn");let t=null;
+    if(eb){eb.addEventListener("mousedown",(e)=>{if(e.button!==2)return;clearTimeout(t);t=setTimeout(()=>{location.href="/admin.html?page=fruitforager%2Ffruits";},5000);});eb.addEventListener("mouseup",()=>clearTimeout(t));eb.addEventListener("mouseleave",()=>clearTimeout(t));eb.addEventListener("contextmenu",(e)=>e.preventDefault());}
   </script>
 </body>
 </html>
