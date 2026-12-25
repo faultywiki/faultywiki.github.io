@@ -49,7 +49,7 @@
 
     main {
       max-width: 1020px; margin: 72px auto 48px auto; background: var(--surface);
-      border: 1px solid var(--border-light); padding: 28px 32px; min-height: calc(100vh - 120px);
+      border: 1px solid var(--border-light); padding: 24px 32px; min-height: calc(100vh - 120px);
     }
 
     .login-box {
@@ -61,10 +61,32 @@
       border: 1px solid var(--border); font-family: inherit; font-size: 0.95rem;
     }
 
-    .status-section { margin-bottom: 24px; }
+    /* Tabs */
+    .admin-tabs {
+      display: flex; gap: 6px; border-bottom: 2px solid var(--border);
+      margin-bottom: 20px; flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+      border-bottom: none; border-radius: 4px 4px 0 0; padding: 9px 16px;
+      font-family: inherit; font-size: 0.95rem; font-weight: 700;
+      cursor: pointer; margin-bottom: -2px;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      background: var(--surface); color: var(--text);
+      border-color: var(--border); border-bottom: 2px solid var(--surface);
+    }
+    .tab-badge {
+      display: inline-block; background: var(--info); color: #fff;
+      font-size: 0.75rem; padding: 1px 7px; border-radius: 99px; margin-left: 6px;
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
     .status-header {
       display: flex; justify-content: space-between; align-items: center;
-      gap: 10px; flex-wrap: wrap; margin-bottom: 10px;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
     }
     .status-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
     .status-table th, .status-table td {
@@ -79,6 +101,7 @@
     .pill-warn { background: var(--warn); }
     .pill-info { background: var(--info); }
 
+    /* Editor */
     .editor-meta { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
     .editor-meta input, .editor-meta select {
       background: var(--surface); color: var(--text); border: 1px solid var(--border);
@@ -94,19 +117,52 @@
       border-radius: 2px; padding: 4px 8px; font-size: 0.82rem; font-weight: 600;
       cursor: pointer; font-family: inherit; user-select: none;
     }
+    .ve-toolbar button:hover { background: var(--btn-active); }
     #ve-editor {
-      min-height: 320px; border: 1px solid var(--border);
+      min-height: 360px; border: 1px solid var(--border);
       padding: 16px; outline: none; background: var(--surface);
     }
-    .content table { border-collapse: collapse; width: 100%; margin: 14px 0; }
-    .content th, .content td { border: 1px solid var(--border); padding: 7px 11px; text-align: left; }
-    .content th { background: var(--panel); }
-    .content img { max-width: 100%; height: auto; }
-    .wiki-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 14px 0; }
-    .wiki-grid-cell { border: 1px solid var(--border); background: var(--bg); padding: 12px; text-align: center; }
+    #ve-editor:focus { border-color: var(--muted); }
+    .content h2 { font-size: 1.45rem; font-weight: 700; border-bottom: 1px solid var(--border-light); padding-bottom: 3px; margin-top: 24px; margin-bottom: 10px; }
+    .content h3 { font-size: 1.15rem; font-weight: 700; margin-top: 18px; margin-bottom: 6px; }
+    .content a { color: var(--link); text-decoration: none; }
+    .content img { max-width: 100%; height: auto; display: inline-block; vertical-align: middle; }
+    .content img.fill-parent { width: 100% !important; height: auto !important; display: block; }
+    .content .selected-el { outline: 2px solid var(--link); outline-offset: 2px; }
+    .content a.wiki-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 6px 14px; margin: 4px 2px; background: var(--panel); color: var(--text);
+      border: 1px solid var(--border); border-radius: 3px; font-weight: 700; font-size: 0.92rem;
+    }
+    .content a.wiki-btn.fill-parent {
+      display: flex; width: 100%; aspect-ratio: 4.5 / 1; height: auto;
+      font-size: clamp(0.95rem, 2.2vw, 1.35rem); padding: 0 12px; margin: 6px 0;
+    }
+    .wiki-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 14px 0; align-items: start; }
+    .wiki-grid-cell {
+      border: 1px solid var(--border); background: var(--bg); padding: 12px;
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px;
+    }
+    .content table { border-collapse: collapse; width: 100%; margin: 14px 0; background: var(--surface); }
+    .content th, .content td { border: 1px solid var(--border); padding: 7px 11px; text-align: left; vertical-align: top; }
+    .content th { background: var(--panel); font-weight: 700; }
+
+    /* Always-on Translator */
+    .translator-box {
+      margin-top: 14px; padding: 12px; background: var(--bg);
+      border: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px;
+    }
+    .translator-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .translator-box textarea {
+      width: 100%; min-height: 75px; background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); padding: 8px; font-family: inherit; font-size: 0.9rem; resize: vertical;
+    }
 
     .editor-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
-    .status-msg { font-size: 0.86rem; color: var(--muted); margin-left: auto; }
+    .global-status {
+      margin-top: 14px; padding: 8px 12px; background: var(--bg); border: 1px solid var(--border-light);
+      font-size: 0.88rem; color: var(--muted);
+    }
 
     .modal {
       display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55);
@@ -120,6 +176,10 @@
     .modal-box input, .modal-box select {
       width: 100%; padding: 7px 10px; background: var(--surface); color: var(--text);
       border: 1px solid var(--border); font-family: inherit; font-size: 0.95rem;
+    }
+    @media (max-width: 640px) {
+      .translator-row { grid-template-columns: 1fr; }
+      main { padding: 16px; }
     }
   </style>
 </head>
@@ -145,9 +205,44 @@
   </div>
 
   <div id="admin-panel" style="display:none;">
-    <section class="status-section">
+    <!-- 3 Tabs -->
+    <div class="admin-tabs">
+      <button class="tab-btn active" data-tab="requests" onclick="switchTab('requests')">
+        Заявки <span class="tab-badge" id="pending-count">0</span>
+      </button>
+      <button class="tab-btn" data-tab="pages" onclick="switchTab('pages')">
+        Все страницы
+      </button>
+      <button class="tab-btn" data-tab="editor" onclick="switchTab('editor')">
+        Редактор
+      </button>
+    </div>
+
+    <!-- TAB 1: Pending Requests -->
+    <section class="tab-pane active" id="tab-requests">
       <div class="status-header">
-        <h2 style="margin:0;">Pages Status</h2>
+        <h2 style="margin:0;">Входящие заявки</h2>
+      </div>
+      <table class="status-table">
+        <thead>
+          <tr>
+            <th>Page Path</th>
+            <th>Title</th>
+            <th>Game</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="pending-tbody">
+          <tr><td colspan="5" style="color:var(--muted);">No pending submissions.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- TAB 2: All Existing Pages (Alphabetical) -->
+    <section class="tab-pane" id="tab-pages">
+      <div class="status-header">
+        <h2 style="margin:0;">Все страницы вики (A–Z)</h2>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn" onclick="triggerImportAllJSON()">Import All JSON</button>
           <button class="btn" onclick="exportAllJSON()">Export All JSON</button>
@@ -168,15 +263,14 @@
             <th>Actions</th>
           </tr>
         </thead>
-        <tbody id="status-tbody">
+        <tbody id="pages-tbody">
           <tr><td colspan="5" style="color:var(--muted);">Loading...</td></tr>
         </tbody>
       </table>
     </section>
 
-    <hr style="border:none; border-top:1px solid var(--border-light); margin:24px 0;">
-
-    <section>
+    <!-- TAB 3: Full Editor with Always-On Translator & Direct Publish -->
+    <section class="tab-pane" id="tab-editor">
       <div class="editor-meta">
         <input type="text" id="edit-path" placeholder="Path (e.g. fruitforager/fruits)" style="width:220px;" />
         <input type="text" id="edit-title" placeholder="Page Title" style="flex:1; min-width:160px;" />
@@ -186,6 +280,8 @@
           <option value="fatalfloors">Fatal Floors</option>
           <option value="voxelia">Voxelia</option>
         </select>
+        <button class="btn" type="button" onclick="openNewPageModal()">+ New Page</button>
+        <button class="btn" type="button" onclick="triggerImportPageJSON()">Import Page JSON</button>
       </div>
 
       <div class="ve-toolbar">
@@ -196,19 +292,47 @@
         <button type="button" onclick="fmtBlock('H3')">H3</button>
         <button type="button" onclick="fmtBlock('P')">Normal</button>
         <button type="button" onclick="fmt('insertUnorderedList')">• List</button>
+        <button type="button" onclick="fmt('insertOrderedList')">1. List</button>
         <button type="button" onclick="insertLink()">Link</button>
+        <button type="button" onclick="insertButtonLink()">Button Link</button>
+        <button type="button" onclick="insertImage()">Image URL</button>
+        <button type="button" onclick="triggerUploadImage()">Upload Image</button>
+        <button type="button" onclick="insertImageLink()">Image Link</button>
+        <button type="button" onclick="resizeSelectedElement()">Resize (px / Parent)</button>
         <button type="button" onclick="insertTable()">Table</button>
+        <button type="button" onclick="addTableRow()">+ Row</button>
+        <button type="button" onclick="addTableCol()">+ Col</button>
         <button type="button" onclick="insertGrid()">Grid</button>
+        <button type="button" onclick="addGridCell()">+ Grid Cell</button>
       </div>
 
+      <input type="file" id="img-upload-input" accept="image/*" style="display:none" onchange="handleImageUpload(event)" />
+      <input type="file" id="page-json-input" accept=".json,application/json" style="display:none" onchange="handleImportPageJSON(event)" />
+
       <div id="ve-editor" class="content" contenteditable="true"></div>
+
+      <!-- Always-On Translator -->
+      <div class="translator-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <strong style="font-size:0.9rem;">Переводчик (Russian → English)</strong>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn" onclick="translateText()">Translate</button>
+            <button type="button" class="btn" onclick="insertTranslation()">Insert into page</button>
+          </div>
+        </div>
+        <div class="translator-row">
+          <textarea id="tr-src" placeholder="Пиши на русском здесь..."></textarea>
+          <textarea id="tr-out" placeholder="English translation will appear here..." readonly></textarea>
+        </div>
+      </div>
 
       <div class="editor-actions">
         <button class="btn btn-ok" onclick="saveAndPublish()">Save &amp; Publish HTML</button>
         <button class="btn btn-danger" onclick="deleteCurrentPage()">Delete Page</button>
-        <span class="status-msg" id="editor-status">Ready.</span>
       </div>
     </section>
+
+    <div class="global-status" id="editor-status">Ready.</div>
   </div>
 </main>
 
@@ -281,6 +405,7 @@ let pending = {};
 let htmlExistsMap = {};
 let activePendingId = null;
 let didAutoCheck = false;
+let selectedEl = null;
 
 function getGhConfig() {
   return {
@@ -295,8 +420,14 @@ function getInitialPageParam() {
   const params = new URLSearchParams(location.search);
   const q = params.get("page");
   if (q) return q.replace(/^\/+|\/+$/g, "");
-  return "home";
+  return null;
 }
+
+/* Tabs */
+window.switchTab = (tabName) => {
+  document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
+  document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === `tab-${tabName}`));
+};
 
 /* Theme */
 function applyTheme(dark) {
@@ -310,6 +441,19 @@ window.toggleTheme = () => {
 };
 applyTheme(localStorage.getItem("faulty_wiki_theme") === "dark");
 
+/* Track selected image / button in editor */
+document.addEventListener("click", (e) => {
+  const ve = document.getElementById("ve-editor");
+  if (!ve || !ve.contains(e.target)) return;
+  if (selectedEl) selectedEl.classList.remove("selected-el");
+  if (e.target.tagName === "IMG" || e.target.classList.contains("wiki-btn")) {
+    selectedEl = e.target;
+    selectedEl.classList.add("selected-el");
+  } else {
+    selectedEl = null;
+  }
+});
+
 /* Auth */
 onAuthStateChanged(auth, (user) => {
   const loggedIn = !!user;
@@ -321,19 +465,19 @@ onAuthStateChanged(auth, (user) => {
     onValue(wikiRef, (snap) => {
       pages = {};
       if (snap.exists()) Object.entries(snap.val()).forEach(([k, v]) => { pages[fromKey(k)] = v; });
-      renderStatusTable();
+      renderPagesTable();
       if (!didAutoCheck && getGhConfig().token) {
         didAutoCheck = true;
         window.checkGitHubHtmlStatus();
       }
-      if (!document.getElementById("edit-path").value) {
-        const startP = getInitialPageParam();
-        if (pages[startP]) loadIntoEditor(startP);
+      const startP = getInitialPageParam();
+      if (startP && pages[startP] && !document.getElementById("edit-path").value) {
+        window.loadIntoEditor(startP);
       }
     });
     onValue(pendingRef, (snap) => {
       pending = snap.exists() ? snap.val() : {};
-      renderStatusTable();
+      renderPendingTable();
     });
   }
 });
@@ -350,12 +494,107 @@ window.doLogin = async () => {
 };
 window.doLogout = () => signOut(auth);
 
-/* Import / Export ALL Pages JSON */
-window.triggerImportAllJSON = () => document.getElementById("all-json-input").click();
+/* Render TAB 1: Pending Requests */
+function renderPendingTable() {
+  const tbody = document.getElementById("pending-tbody");
+  const entries = Object.entries(pending);
+  document.getElementById("pending-count").textContent = entries.length;
 
+  if (!entries.length) {
+    tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">No pending submissions.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = entries.map(([id, item]) => {
+    const dt = item.submittedAt ? new Date(item.submittedAt).toLocaleString() : "—";
+    return `
+      <tr>
+        <td><code>${item.path}</code></td>
+        <td>${item.title || item.path}</td>
+        <td>${GAME_NAMES[item.game] || item.game || "General"}</td>
+        <td><small style="color:var(--muted);">${dt}</small></td>
+        <td style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="reviewPending('${id}')">Review</button>
+          <button class="btn btn-danger" onclick="rejectPending('${id}')">Reject</button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+/* Render TAB 2: All Pages (Alphabetical A-Z) */
+function renderPagesTable() {
+  const tbody = document.getElementById("pages-tbody");
+  const sortedPaths = Object.keys(pages).sort((a, b) => a.localeCompare(b));
+
+  if (!sortedPaths.length) {
+    tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">No pages yet.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = sortedPaths.map((path) => {
+    const p = pages[path];
+    const file = htmlFileFor(path);
+    const url = cleanUrlFor(path);
+    const hasHtml = htmlExistsMap[path];
+    const isHome = path === "home";
+    const badge = isHome
+      ? `<span class="pill pill-ok">Root Index</span>`
+      : (hasHtml === true
+          ? `<span class="pill pill-ok">HTML Published</span>`
+          : (hasHtml === false
+              ? `<span class="pill pill-warn">No HTML</span>`
+              : `<span class="pill" style="background:var(--muted);">Checking...</span>`));
+
+    return `
+      <tr>
+        <td><code>${path}</code></td>
+        <td>${p.title || path}</td>
+        <td>${badge}</td>
+        <td><a href="${url}" target="_blank"><code>${url}</code></a><br><small style="color:var(--muted);">${file}</small></td>
+        <td style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn" onclick="loadIntoEditor('${path}')">Edit</button>
+          ${!isHome && hasHtml === false ? `<button class="btn btn-ok" onclick="publishOnlyHtml('${path}')">Publish HTML</button>` : ""}
+          ${!isHome ? `<button class="btn btn-danger" onclick="deletePageByPath('${path}')">Delete</button>` : ""}
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+/* Load into Editor & switch tab */
+window.loadIntoEditor = (path) => {
+  activePendingId = null;
+  const p = pages[path] || { game: "all", title: path, content: "<p></p>" };
+  document.getElementById("edit-path").value = path;
+  document.getElementById("edit-title").value = p.title || path;
+  document.getElementById("edit-game").value = p.game || "all";
+  document.getElementById("ve-editor").innerHTML = p.content || "<p></p>";
+  window.switchTab("editor");
+  document.getElementById("editor-status").textContent = `Editing: ${path}`;
+};
+
+window.reviewPending = (id) => {
+  const item = pending[id]; if (!item) return;
+  activePendingId = id;
+  document.getElementById("edit-path").value = item.path;
+  document.getElementById("edit-title").value = item.title || item.path;
+  document.getElementById("edit-game").value = item.game || "all";
+  document.getElementById("ve-editor").innerHTML = item.content || "<p></p>";
+  window.switchTab("editor");
+  document.getElementById("editor-status").textContent = `Reviewing request: ${item.path} — click "Save & Publish HTML" to approve.`;
+};
+
+window.rejectPending = async (id) => {
+  await remove(ref(db, `wiki_pending/${id}`));
+  if (activePendingId === id) activePendingId = null;
+  document.getElementById("editor-status").textContent = "Submission rejected.";
+};
+
+/* Import / Export JSON */
+window.triggerImportAllJSON = () => document.getElementById("all-json-input").click();
 window.handleImportAllJSON = (event) => {
-  const file = event.target.files?.[0];
-  if (!file) return;
+  const file = event.target.files?.[0]; if (!file) return;
   const reader = new FileReader();
   reader.onload = async (e) => {
     const status = document.getElementById("editor-status");
@@ -366,8 +605,7 @@ window.handleImportAllJSON = (event) => {
       }
       const entries = Object.entries(raw);
       if (!entries.length) return alert("JSON file is empty.");
-      if (!confirm(`Import ${entries.length} pages into Firebase? This will overwrite matching paths.`)) return;
-
+      if (!confirm(`Import ${entries.length} pages into Firebase?`)) return;
       status.textContent = `Importing ${entries.length} pages...`;
       const payload = {};
       for (const [keyOrPath, val] of entries) {
@@ -383,7 +621,7 @@ window.handleImportAllJSON = (event) => {
       await set(wikiRef, payload);
       htmlExistsMap = {};
       if (getGhConfig().token) window.checkGitHubHtmlStatus();
-      status.textContent = `Imported ${Object.keys(payload).length} pages! Click "Publish All HTML" to update GitHub pages.`;
+      status.textContent = `Imported ${Object.keys(payload).length} pages! Click "Publish All HTML" to update GitHub.`;
     } catch (err) {
       alert("Import failed: " + err.message);
       status.textContent = "Import error.";
@@ -397,65 +635,33 @@ window.exportAllJSON = () => {
   const blob = new Blob([JSON.stringify(pages, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  a.href = url;
-  a.download = "data.json";
-  a.click();
+  a.href = url; a.download = "data.json"; a.click();
   URL.revokeObjectURL(url);
   document.getElementById("editor-status").textContent = "Exported data.json!";
 };
 
-/* Render Status Table */
-function renderStatusTable() {
-  const tbody = document.getElementById("status-tbody");
-  const rows = [];
+window.triggerImportPageJSON = () => document.getElementById("page-json-input").click();
+window.handleImportPageJSON = (event) => {
+  const file = event.target.files?.[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.content !== undefined) {
+        if (data.title) document.getElementById("edit-title").value = data.title;
+        if (data.game && GAME_NAMES[data.game]) document.getElementById("edit-game").value = data.game;
+        document.getElementById("ve-editor").innerHTML = data.content;
+        document.getElementById("editor-status").textContent = "Imported JSON into editor.";
+      } else {
+        alert("Invalid page JSON.");
+      }
+    } catch { alert("Could not parse JSON file."); }
+  };
+  reader.readAsText(file);
+  event.target.value = "";
+};
 
-  Object.keys(pages).sort().forEach((path) => {
-    const p = pages[path];
-    const file = htmlFileFor(path);
-    const url = cleanUrlFor(path);
-    const hasHtml = htmlExistsMap[path];
-    const isHome = path === "home";
-    const badge = isHome
-      ? `<span class="pill pill-ok">Root Index</span>`
-      : (hasHtml === true
-          ? `<span class="pill pill-ok">HTML Published</span>`
-          : (hasHtml === false
-              ? `<span class="pill pill-warn">No HTML</span>`
-              : `<span class="pill" style="background:var(--muted);">Checking...</span>`));
-
-    rows.push(`
-      <tr>
-        <td><code>${path}</code></td>
-        <td>${p.title || path}</td>
-        <td>${badge}</td>
-        <td><a href="${url}" target="_blank"><code>${url}</code></a><br><small style="color:var(--muted);">${file}</small></td>
-        <td style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="btn" onclick="loadIntoEditor('${path}')">Edit</button>
-          ${!isHome && hasHtml === false ? `<button class="btn btn-ok" onclick="publishOnlyHtml('${path}')">Publish HTML</button>` : ""}
-          ${!isHome ? `<button class="btn btn-danger" onclick="deletePageByPath('${path}')">Delete</button>` : ""}
-        </td>
-      </tr>
-    `);
-  });
-
-  Object.entries(pending).forEach(([id, item]) => {
-    rows.push(`
-      <tr>
-        <td><code>${item.path}</code></td>
-        <td>${item.title || item.path}</td>
-        <td><span class="pill pill-info">Pending</span></td>
-        <td><code>${htmlFileFor(item.path)}</code></td>
-        <td style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="btn" onclick="reviewPending('${id}')">Review</button>
-          <button class="btn btn-danger" onclick="rejectPending('${id}')">Reject</button>
-        </td>
-      </tr>
-    `);
-  });
-
-  tbody.innerHTML = rows.length ? rows.join("") : `<tr><td colspan="5" style="color:var(--muted);">No pages yet.</td></tr>`;
-}
-
+/* GitHub API Status, Publish & Delete */
 window.checkGitHubHtmlStatus = async () => {
   const { owner, repo, branch, token } = getGhConfig();
   const status = document.getElementById("editor-status");
@@ -467,49 +673,20 @@ window.checkGitHubHtmlStatus = async () => {
     const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${file}?ref=${branch}&t=${Date.now()}`, { headers, cache: "no-store" });
     htmlExistsMap[path] = res.ok;
   }
-  renderStatusTable();
+  renderPagesTable();
   status.textContent = "GitHub HTML status updated.";
 };
 
-window.loadIntoEditor = (path) => {
-  activePendingId = null;
-  const p = pages[path] || { game: "all", title: path, content: "<p></p>" };
-  document.getElementById("edit-path").value = path;
-  document.getElementById("edit-title").value = p.title || path;
-  document.getElementById("edit-game").value = p.game || "all";
-  document.getElementById("ve-editor").innerHTML = p.content || "<p></p>";
-};
-
-window.reviewPending = (id) => {
-  const item = pending[id]; if (!item) return;
-  activePendingId = id;
-  document.getElementById("edit-path").value = item.path;
-  document.getElementById("edit-title").value = item.title || item.path;
-  document.getElementById("edit-game").value = item.game || "all";
-  document.getElementById("ve-editor").innerHTML = item.content || "<p></p>";
-  document.getElementById("editor-status").textContent = `Reviewing pending submission: ${item.path}`;
-};
-
-window.rejectPending = async (id) => {
-  await remove(ref(db, `wiki_pending/${id}`));
-  if (activePendingId === id) activePendingId = null;
-  document.getElementById("editor-status").textContent = "Submission rejected.";
-};
-
-/* Delete page from Firebase + table (+ optional GitHub HTML delete) */
 async function deleteHtmlFromGitHub(path) {
   if (path === "home") return { skipped: true };
   const { owner, repo, branch, token } = getGhConfig();
   if (!token) return { skipped: true };
-
   const filePath = htmlFileFor(path);
   const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`;
   const headers = { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" };
-
   const check = await fetch(`${apiUrl}?ref=${branch}&t=${Date.now()}`, { headers, cache: "no-store" });
   if (!check.ok) return { skipped: true };
   const j = await check.json();
-
   const res = await fetch(apiUrl, {
     method: "DELETE", headers,
     body: JSON.stringify({ message: `Delete ${filePath}`, sha: j.sha, branch })
@@ -553,17 +730,13 @@ function generateStaticHTML(path, data) {
     const clean = p.replace(/\/+$/, "");
     return clean ? `href="/${clean}/"` : 'href="/"';
   });
-
   const parts = path.split("/");
   let bc = `<a href="/">Faulty Wiki</a>`;
   let acc = "";
   parts.forEach((p, idx) => {
     acc = acc ? `${acc}/${p}` : p;
-    bc += idx === parts.length - 1
-      ? ` / ${p}`
-      : ` / <a href="/${acc}/">${GAME_NAMES[p] || p}</a>`;
+    bc += idx === parts.length - 1 ? ` / ${p}` : ` / <a href="/${acc}/">${GAME_NAMES[p] || p}</a>`;
   });
-
   const game = data.game || "all";
   const act = (g) => (game === g ? "active" : "");
 
@@ -573,142 +746,59 @@ function generateStaticHTML(path, data) {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${data.title} — Faulty Wiki</title>
-  <meta name="description" content="${data.title} on Faulty Wiki, a community encyclopedia for FaultyMarkus games." />
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;900&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg: #f6f6f6; --surface: #ffffff; --panel: #eaecf0;
-      --border: #c8ccd1; --border-light: #e0e2e6;
-      --text: #202122; --muted: #54595d; --link: #0645ad;
-      --btn-bg: #f8f9fa; --btn-active: #e2e4e8; --accent-dark: #2c2f33;
-    }
-    body.dark {
-      --bg: #141517; --surface: #1e2023; --panel: #272a2f;
-      --border: #3a3f46; --border-light: #2e3238;
-      --text: #e6e8ec; --muted: #9aa0a6; --link: #7ab3ff;
-      --btn-bg: #272a2f; --btn-active: #343840; --accent-dark: #e6e8ec;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; font-family: 'Source Sans 3', system-ui, sans-serif;
-      background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.55;
-      transition: background 0.2s ease, color 0.2s ease;
-    }
-    header.topbar {
-      position: fixed; top: 0; left: 0; right: 0; height: 54px;
-      background: var(--surface); border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 20px; z-index: 60;
-    }
-    .topbar-left { display: flex; align-items: center; gap: 20px; }
-    .brand-menu-wrap { position: relative; display: inline-flex; align-items: center; }
-    .brand-btn {
-      background: none; border: none; padding: 4px 6px; margin: 0;
-      font-family: inherit; font-size: 1.35rem; font-weight: 900;
-      color: var(--text); letter-spacing: 0.4px; text-transform: uppercase; cursor: pointer;
-    }
-    .dropdown-menu {
-      display: none; position: absolute; background: var(--surface);
-      border: 1px solid var(--border); min-width: 185px;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.12); z-index: 120;
-      flex-direction: column; padding: 4px 0; border-radius: 4px;
-    }
-    .dropdown-menu.open { display: flex; }
-    .dropdown-menu.top-drop { top: 100%; left: 0; margin-top: 6px; }
-    .dropdown-menu.bottom-drop { bottom: 100%; left: 0; margin-bottom: 10px; }
-    .dropdown-item {
-      background: none; border: none; width: 100%; text-align: left;
-      padding: 9px 14px; font-family: inherit; font-size: 0.94rem;
-      font-weight: 600; color: var(--text); cursor: pointer;
-      text-decoration: none; display: flex; align-items: center; justify-content: space-between;
-    }
-    .dropdown-item:hover { background: var(--panel); }
-    .game-nav { display: flex; align-items: center; gap: 6px; }
-    .game-link {
-      display: flex; align-items: center; gap: 6px;
-      padding: 5px 10px; border-radius: 3px; color: var(--muted);
-      text-decoration: none; font-weight: 600; font-size: 0.92rem;
-      border: 1px solid transparent;
-    }
-    .game-link:hover, .game-link.active { background: var(--panel); color: var(--text); }
-    .game-link.active { border-color: var(--border); }
-    .game-link img { width: 18px; height: 18px; object-fit: contain; }
-    .btn {
-      background: var(--btn-bg); color: var(--text); border: 1px solid var(--border);
-      border-radius: 3px; padding: 5px 12px; font-weight: 600; font-size: 0.88rem;
-      font-family: inherit; cursor: pointer; text-decoration: none;
-      display: inline-flex; align-items: center; user-select: none;
-    }
-    .btn:hover { background: var(--btn-active); }
-    main {
-      max-width: 960px; margin: 72px auto 48px auto; background: var(--surface);
-      border: 1px solid var(--border-light); padding: 28px 36px; min-height: calc(100vh - 120px);
-    }
-    .breadcrumbs { font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
-    .breadcrumbs a { color: var(--muted); text-decoration: none; }
-    .breadcrumbs a:hover { text-decoration: underline; color: var(--text); }
-    h1.page-title {
-      margin: 0 0 14px 0; font-size: 2rem; font-weight: 700;
-      border-bottom: 1px solid var(--border); padding-bottom: 6px; line-height: 1.2;
-    }
-    .content h2 { font-size: 1.45rem; font-weight: 700; border-bottom: 1px solid var(--border-light); padding-bottom: 3px; margin-top: 24px; }
-    .content h3 { font-size: 1.15rem; font-weight: 700; margin-top: 18px; }
-    .content a { color: var(--link); text-decoration: none; }
-    .content a:hover { text-decoration: underline; }
-    .content img { max-width: 100%; height: auto; display: inline-block; vertical-align: middle; }
-    .content img.fill-parent { width: 100% !important; height: auto !important; display: block; }
-    .content a.wiki-btn {
-      display: inline-flex; align-items: center; justify-content: center;
-      padding: 6px 14px; margin: 4px 2px; background: var(--panel); color: var(--text);
-      border: 1px solid var(--border); border-radius: 3px; font-weight: 700; font-size: 0.92rem;
-    }
-    .content a.wiki-btn.fill-parent {
-      display: flex; width: 100%; aspect-ratio: 4.5 / 1; height: auto;
-      font-size: clamp(0.95rem, 2.2vw, 1.35rem); padding: 0 12px; margin: 6px 0;
-    }
-    .wiki-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 14px 0; align-items: start; }
-    .wiki-grid-cell {
-      border: 1px solid var(--border); background: var(--bg); padding: 12px;
-      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px;
-    }
-    .content table { border-collapse: collapse; width: 100%; margin: 14px 0; background: var(--surface); font-size: 0.95rem; }
-    .content th, .content td { border: 1px solid var(--border); padding: 7px 11px; text-align: left; vertical-align: top; }
-    .content th { background: var(--panel); font-weight: 700; }
-    .mobile-bar {
-      display: none; position: fixed; bottom: 0; left: 0; right: 0;
-      height: 64px; background: var(--surface); border-top: 1px solid var(--border);
-      padding: 6px 16px; align-items: center; justify-content: space-between; z-index: 60;
-    }
-    .mobile-brand-btn {
-      background: none; border: none; padding: 2px 4px; display: flex; flex-direction: column;
-      text-align: left; line-height: 0.95; font-weight: 900; font-size: 1.12rem;
-      color: var(--text); text-transform: uppercase; cursor: pointer; font-family: inherit;
-    }
-    .mobile-games { display: flex; align-items: center; gap: 12px; }
-    .mobile-game-btn {
-      width: 44px; height: 44px; border-radius: 6px; background: var(--panel);
-      border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; padding: 5px;
-    }
-    .mobile-game-btn.active { border-color: var(--accent-dark); }
-    .mobile-game-btn img { width: 100%; height: 100%; object-fit: contain; }
-    @media (max-width: 768px) {
-      header.topbar { display: none; }
-      main { margin: 0; border: none; padding: 18px 16px 84px 16px; min-height: 100vh; }
-      .mobile-bar { display: flex; }
-      #edit-btn { display: none !important; }
-    }
+    :root { --bg:#f6f6f6; --surface:#fff; --panel:#eaecf0; --border:#c8ccd1; --border-light:#e0e2e6; --text:#202122; --muted:#54595d; --link:#0645ad; --btn-bg:#f8f9fa; --btn-active:#e2e4e8; --accent-dark:#2c2f33; }
+    body.dark { --bg:#141517; --surface:#1e2023; --panel:#272a2f; --border:#3a3f46; --border-light:#2e3238; --text:#e6e8ec; --muted:#9aa0a6; --link:#7ab3ff; --btn-bg:#272a2f; --btn-active:#343840; --accent-dark:#e6e8ec; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:'Source Sans 3',system-ui,sans-serif; background:var(--bg); color:var(--text); font-size:16px; line-height:1.55; transition:background .2s,color .2s; }
+    header.topbar { position:fixed; top:0; left:0; right:0; height:54px; background:var(--surface); border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; padding:0 20px; z-index:60; }
+    .topbar-left { display:flex; align-items:center; gap:20px; }
+    .brand-menu-wrap { position:relative; display:inline-flex; align-items:center; }
+    .brand-btn { background:none; border:none; padding:4px 6px; font-family:inherit; font-size:1.35rem; font-weight:900; color:var(--text); text-transform:uppercase; cursor:pointer; }
+    .dropdown-menu { display:none; position:absolute; background:var(--surface); border:1px solid var(--border); min-width:185px; box-shadow:0 6px 18px rgba(0,0,0,.12); z-index:120; flex-direction:column; padding:4px 0; border-radius:4px; }
+    .dropdown-menu.open { display:flex; }
+    .dropdown-menu.top-drop { top:100%; left:0; margin-top:6px; }
+    .dropdown-menu.bottom-drop { bottom:100%; left:0; margin-bottom:10px; }
+    .dropdown-item { background:none; border:none; width:100%; text-align:left; padding:9px 14px; font-family:inherit; font-size:.94rem; font-weight:600; color:var(--text); cursor:pointer; text-decoration:none; display:flex; align-items:center; justify-content:space-between; }
+    .dropdown-item:hover { background:var(--panel); }
+    .game-nav { display:flex; align-items:center; gap:6px; }
+    .game-link { display:flex; align-items:center; gap:6px; padding:5px 10px; border-radius:3px; color:var(--muted); text-decoration:none; font-weight:600; font-size:.92rem; border:1px solid transparent; }
+    .game-link:hover, .game-link.active { background:var(--panel); color:var(--text); }
+    .game-link.active { border-color:var(--border); }
+    .game-link img { width:18px; height:18px; object-fit:contain; }
+    .btn { background:var(--btn-bg); color:var(--text); border:1px solid var(--border); border-radius:3px; padding:5px 12px; font-weight:600; font-size:.88rem; font-family:inherit; cursor:pointer; text-decoration:none; }
+    main { max-width:960px; margin:72px auto 48px auto; background:var(--surface); border:1px solid var(--border-light); padding:28px 36px; min-height:calc(100vh - 120px); }
+    .breadcrumbs { font-size:.85rem; color:var(--muted); margin-bottom:6px; }
+    .breadcrumbs a { color:var(--muted); text-decoration:none; }
+    h1.page-title { margin:0 0 14px 0; font-size:2rem; font-weight:700; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    .content h2 { font-size:1.45rem; font-weight:700; border-bottom:1px solid var(--border-light); padding-bottom:3px; margin-top:24px; }
+    .content a { color:var(--link); text-decoration:none; }
+    .content img { max-width:100%; height:auto; }
+    .content img.fill-parent { width:100%!important; height:auto!important; display:block; }
+    .content a.wiki-btn { display:inline-flex; align-items:center; justify-content:center; padding:6px 14px; margin:4px 2px; background:var(--panel); color:var(--text); border:1px solid var(--border); border-radius:3px; font-weight:700; font-size:.92rem; }
+    .content a.wiki-btn.fill-parent { display:flex; width:100%; aspect-ratio:4.5/1; font-size:clamp(.95rem,2.2vw,1.35rem); margin:6px 0; }
+    .wiki-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin:14px 0; }
+    .wiki-grid-cell { border:1px solid var(--border); background:var(--bg); padding:12px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px; }
+    .content table { border-collapse:collapse; width:100%; margin:14px 0; }
+    .content th, .content td { border:1px solid var(--border); padding:7px 11px; text-align:left; vertical-align:top; }
+    .content th { background:var(--panel); }
+    .mobile-bar { display:none; position:fixed; bottom:0; left:0; right:0; height:64px; background:var(--surface); border-top:1px solid var(--border); padding:6px 16px; align-items:center; justify-content:space-between; z-index:60; }
+    .mobile-brand-btn { background:none; border:none; display:flex; flex-direction:column; text-align:left; line-height:.95; font-weight:900; font-size:1.12rem; color:var(--text); text-transform:uppercase; font-family:inherit; }
+    .mobile-games { display:flex; gap:12px; }
+    .mobile-game-btn { width:44px; height:44px; border-radius:6px; background:var(--panel); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; padding:5px; }
+    .mobile-game-btn img { width:100%; height:100%; object-fit:contain; }
+    @media (max-width:768px) { header.topbar{display:none;} main{margin:0;border:none;padding:18px 16px 84px;} .mobile-bar{display:flex;} #edit-btn{display:none!important;} }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-left">
       <div class="brand-menu-wrap">
-        <button class="brand-btn" onclick="toggleBrandMenu(event, 'desktop-menu')">Faulty Wiki</button>
+        <button class="brand-btn" onclick="toggleBrandMenu(event,'desktop-menu')">Faulty Wiki</button>
         <div class="dropdown-menu top-drop" id="desktop-menu">
           <a class="dropdown-item" href="/">Main Page</a>
-          <button class="dropdown-item" onclick="toggleTheme()">
-            <span>Theme</span><span id="theme-label-desktop" style="color:var(--muted); font-size:0.82rem;">Light</span>
-          </button>
+          <button class="dropdown-item" onclick="toggleTheme()"><span>Theme</span><span id="theme-label-desktop" style="color:var(--muted);font-size:.82rem;">Light</span></button>
         </div>
       </div>
       <nav class="game-nav">
@@ -717,25 +807,19 @@ function generateStaticHTML(path, data) {
         <a class="game-link ${act('voxelia')}" href="/voxelia/"><img src="/voxelia.png" alt="">Voxelia</a>
       </nav>
     </div>
-    <div>
-      <a class="btn" id="edit-btn" href="/editor.html#/${path}">Edit</a>
-    </div>
+    <div><a class="btn" id="edit-btn" href="/editor.html#/${path}">Edit</a></div>
   </header>
-
   <main>
     <div class="breadcrumbs">${bc}</div>
     <h1 class="page-title">${data.title}</h1>
     <article class="content">${outContent}</article>
   </main>
-
   <nav class="mobile-bar">
     <div class="brand-menu-wrap">
-      <button class="mobile-brand-btn" onclick="toggleBrandMenu(event, 'mobile-menu')"><span>Faulty</span><span>Wiki</span></button>
+      <button class="mobile-brand-btn" onclick="toggleBrandMenu(event,'mobile-menu')"><span>Faulty</span><span>Wiki</span></button>
       <div class="dropdown-menu bottom-drop" id="mobile-menu">
         <a class="dropdown-item" href="/">Main Page</a>
-        <button class="dropdown-item" onclick="toggleTheme()">
-          <span>Theme</span><span id="theme-label-mobile" style="color:var(--muted); font-size:0.82rem;">Light</span>
-        </button>
+        <button class="dropdown-item" onclick="toggleTheme()"><span>Theme</span><span id="theme-label-mobile" style="color:var(--muted);font-size:.82rem;">Light</span></button>
       </div>
     </div>
     <div class="mobile-games">
@@ -744,46 +828,15 @@ function generateStaticHTML(path, data) {
       <a class="mobile-game-btn ${act('voxelia')}" href="/voxelia/"><img src="/voxelia.png" alt="Voxelia"></a>
     </div>
   </nav>
-
   <script>
-    function applyTheme(dark) {
-      document.body.classList.toggle("dark", dark);
-      const label = dark ? "Dark" : "Light";
-      const ld = document.getElementById("theme-label-desktop");
-      const lm = document.getElementById("theme-label-mobile");
-      if (ld) ld.textContent = label;
-      if (lm) lm.textContent = label;
-    }
-    window.toggleTheme = () => {
-      const dark = !document.body.classList.contains("dark");
-      localStorage.setItem("faulty_wiki_theme", dark ? "dark" : "light");
-      applyTheme(dark);
-      closeMenus();
-    };
-    applyTheme(localStorage.getItem("faulty_wiki_theme") === "dark");
-
-    window.toggleBrandMenu = (e, id) => {
-      e.stopPropagation();
-      const m = document.getElementById(id);
-      const open = m.classList.contains("open");
-      closeMenus();
-      if (!open) m.classList.add("open");
-    };
-    function closeMenus() { document.querySelectorAll(".dropdown-menu").forEach(m => m.classList.remove("open")); }
-    document.addEventListener("click", (e) => { if (!e.target.closest(".brand-menu-wrap")) closeMenus(); });
-
-    const editBtn = document.getElementById("edit-btn");
-    let holdTimer = null;
-    if (editBtn) {
-      editBtn.addEventListener("mousedown", (e) => {
-        if (e.button !== 2) return;
-        clearTimeout(holdTimer);
-        holdTimer = setTimeout(() => { window.location.href = "/admin.html?page=${encodeURIComponent(path)}"; }, 5000);
-      });
-      editBtn.addEventListener("mouseup", () => clearTimeout(holdTimer));
-      editBtn.addEventListener("mouseleave", () => clearTimeout(holdTimer));
-      editBtn.addEventListener("contextmenu", (e) => e.preventDefault());
-    }
+    function applyTheme(d){document.body.classList.toggle("dark",d);const l=d?"Dark":"Light";const a=document.getElementById("theme-label-desktop");const b=document.getElementById("theme-label-mobile");if(a)a.textContent=l;if(b)b.textContent=l;}
+    window.toggleTheme=()=>{const d=!document.body.classList.contains("dark");localStorage.setItem("faulty_wiki_theme",d?"dark":"light");applyTheme(d);closeMenus();};
+    applyTheme(localStorage.getItem("faulty_wiki_theme")==="dark");
+    window.toggleBrandMenu=(e,id)=>{e.stopPropagation();const m=document.getElementById(id);const o=m.classList.contains("open");closeMenus();if(!o)m.classList.add("open");};
+    function closeMenus(){document.querySelectorAll(".dropdown-menu").forEach(m=>m.classList.remove("open"));}
+    document.addEventListener("click",(e)=>{if(!e.target.closest(".brand-menu-wrap"))closeMenus();});
+    const eb=document.getElementById("edit-btn");let t=null;
+    if(eb){eb.addEventListener("mousedown",(e)=>{if(e.button!==2)return;clearTimeout(t);t=setTimeout(()=>{location.href="/admin.html?page=${encodeURIComponent(path)}";},5000);});eb.addEventListener("mouseup",()=>clearTimeout(t));eb.addEventListener("mouseleave",()=>clearTimeout(t));eb.addEventListener("contextmenu",(e)=>e.preventDefault());}
   <\/script>
 </body>
 </html>`;
@@ -791,18 +844,14 @@ function generateStaticHTML(path, data) {
 
 async function pushHtmlToGitHub(path, data) {
   if (path === "home") return { skipped: true };
-
   const { owner, repo, branch, token } = getGhConfig();
   if (!token) return { skipped: true };
-
   const filePath = htmlFileFor(path);
   const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`;
   const headers = { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" };
-
   let sha = undefined;
   const check = await fetch(`${apiUrl}?ref=${branch}&t=${Date.now()}`, { headers, cache: "no-store" });
   if (check.ok) { const j = await check.json(); sha = j.sha; }
-
   const html = generateStaticHTML(path, data);
   const contentB64 = btoa(unescape(encodeURIComponent(html)));
   const res = await fetch(apiUrl, {
@@ -824,7 +873,7 @@ window.publishOnlyHtml = async (path) => {
       status.textContent = path === "home" ? "Root index.html is protected." : "Set GitHub API token first.";
       return;
     }
-    renderStatusTable();
+    renderPagesTable();
     status.textContent = `Published ${res.filePath} to GitHub!`;
   } catch (e) {
     status.textContent = "Error: " + e.message;
@@ -834,23 +883,18 @@ window.publishOnlyHtml = async (path) => {
 window.publishAllHtml = async () => {
   const { token } = getGhConfig();
   if (!token) return window.openGhModal();
-  const list = Object.keys(pages).filter((p) => p !== "home");
+  const list = Object.keys(pages).filter((p) => p !== "home").sort((a, b) => a.localeCompare(b));
   if (!list.length) return alert("No pages to publish.");
   if (!confirm(`Overwrite HTML files on GitHub for all ${list.length} pages?`)) return;
-
   const status = document.getElementById("editor-status");
   let done = 0;
-
   for (const path of list) {
     status.textContent = `Publishing HTML (${done + 1}/${list.length}): ${path}...`;
     let success = false;
-
     for (let attempt = 1; attempt <= 3; attempt++) {
       try {
         await pushHtmlToGitHub(path, pages[path]);
-        success = true;
-        done++;
-        break;
+        success = true; done++; break;
       } catch (e) {
         if (String(e.message).includes("409") && attempt < 3) {
           status.textContent = `Conflict 409 on ${path}, retrying (${attempt}/3)...`;
@@ -861,15 +905,14 @@ window.publishAllHtml = async () => {
         }
       }
     }
-
     if (success) await sleep(800);
   }
-
-  renderStatusTable();
+  renderPagesTable();
   status.textContent = `Done! Published ${done} HTML pages to GitHub.`;
 };
 
 window.saveAndPublish = async () => {
+  if (selectedEl) { selectedEl.classList.remove("selected-el"); selectedEl = null; }
   const path = document.getElementById("edit-path").value.trim().replace(/^\/|\/$/g, "") || "home";
   const data = {
     game: document.getElementById("edit-game").value,
@@ -885,10 +928,10 @@ window.saveAndPublish = async () => {
       activePendingId = null;
     }
     const gh = await pushHtmlToGitHub(path, data);
-    renderStatusTable();
+    renderPagesTable();
     status.textContent = gh.skipped
       ? (path === "home" ? "Saved home to Firebase (root index.html kept intact)." : "Saved to Firebase (set GitHub API token to push HTML).")
-      : `Published ${gh.filePath}!`;
+      : `Published ${gh.filePath} directly!`;
   } catch (e) {
     status.textContent = "Error: " + e.message;
   }
@@ -928,12 +971,71 @@ window.createNewPage = () => {
   document.getElementById("edit-title").value = title;
   document.getElementById("ve-editor").innerHTML = "<p>Write content here...</p>";
   window.closeNewPageModal();
+  window.switchTab("editor");
 };
 
-/* Formatting */
+/* Full Editor Formatting Tools */
 window.fmt = (cmd, val = null) => { document.getElementById("ve-editor").focus(); document.execCommand(cmd, false, val); };
 window.fmtBlock = (tag) => { document.getElementById("ve-editor").focus(); document.execCommand("formatBlock", false, tag); };
 window.insertLink = () => { const url = prompt("Enter URL:", "/"); if (url) window.fmt("createLink", url); };
+window.insertButtonLink = () => {
+  const label = prompt("Button text:", "Open page"); if (!label) return;
+  const url = prompt("Button link URL:", "/"); if (!url) return;
+  const size = prompt("Width in px OR 'parent':", "parent"); if (!size) return;
+  if (size.trim().toLowerCase() === "parent" || size.trim() === "100%") {
+    window.fmt("insertHTML", `<a class="wiki-btn fill-parent" href="${url}">${label}</a> `);
+  } else {
+    window.fmt("insertHTML", `<a class="wiki-btn" href="${url}" style="width:${parseInt(size,10)||140}px; height:auto;">${label}</a> `);
+  }
+};
+window.insertImage = () => {
+  const src = prompt("Image file or URL:", "/apple.png"); if (!src) return;
+  const size = prompt("Width in px OR 'parent':", "120"); if (!size) return;
+  if (size.trim().toLowerCase() === "parent" || size.trim() === "100%") {
+    window.fmt("insertHTML", `<img src="${src}" class="fill-parent" alt="">`);
+  } else {
+    window.fmt("insertHTML", `<img src="${src}" style="width:${parseInt(size,10)||120}px; height:auto;" alt="">`);
+  }
+};
+window.triggerUploadImage = () => document.getElementById("img-upload-input").click();
+window.handleImageUpload = (event) => {
+  const file = event.target.files?.[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const size = prompt("Width in px OR 'parent':", "140"); if (!size) return;
+    if (size.trim().toLowerCase() === "parent" || size.trim() === "100%") {
+      window.fmt("insertHTML", `<img src="${e.target.result}" class="fill-parent" alt="">`);
+    } else {
+      window.fmt("insertHTML", `<img src="${e.target.result}" style="width:${parseInt(size,10)||140}px; height:auto;" alt="">`);
+    }
+  };
+  reader.readAsDataURL(file);
+  event.target.value = "";
+};
+window.insertImageLink = () => {
+  const src = prompt("Image file or URL:", "/apple.png"); if (!src) return;
+  const url = prompt("Link URL:", "/fruitforager/"); if (!url) return;
+  const size = prompt("Width in px OR 'parent':", "100"); if (!size) return;
+  if (size.trim().toLowerCase() === "parent" || size.trim() === "100%") {
+    window.fmt("insertHTML", `<a href="${url}" style="display:block; width:100%;"><img src="${src}" class="fill-parent" alt=""></a>`);
+  } else {
+    window.fmt("insertHTML", `<a href="${url}"><img src="${src}" style="width:${parseInt(size,10)||100}px; height:auto;" alt=""></a>`);
+  }
+};
+window.resizeSelectedElement = () => {
+  if (!selectedEl) return alert("Click on an Image or Button Link in the editor first.");
+  const input = prompt("Width in px OR 'parent':", "parent"); if (!input) return;
+  if (input.trim().toLowerCase() === "parent" || input.trim() === "100%") {
+    selectedEl.classList.add("fill-parent");
+    selectedEl.style.width = ""; selectedEl.style.height = "";
+  } else {
+    const px = parseInt(input, 10);
+    if (px && px > 0) {
+      selectedEl.classList.remove("fill-parent");
+      selectedEl.style.width = px + "px"; selectedEl.style.height = "auto";
+    }
+  }
+};
 window.insertTable = () => {
   const rows = Math.max(1, parseInt(prompt("Rows:", "3"), 10) || 3);
   const cols = Math.max(1, parseInt(prompt("Columns:", "2"), 10) || 2);
@@ -943,11 +1045,55 @@ window.insertTable = () => {
   for (let r = 1; r < rows; r++) { html += "<tr>"; for (let c = 0; c < cols; c++) html += "<td>Cell</td>"; html += "</tr>"; }
   window.fmt("insertHTML", html + "</table><p></p>");
 };
+function getActiveTable() {
+  const sel = window.getSelection(); if (!sel.rangeCount) return null;
+  let n = sel.anchorNode;
+  while (n && n.id !== "ve-editor") { if (n.tagName === "TABLE") return n; n = n.parentNode; }
+  return null;
+}
+window.addTableRow = () => {
+  const t = getActiveTable(); if (!t) return alert("Click inside a table first.");
+  const tr = t.insertRow(-1);
+  for (let c = 0; c < (t.rows[0]?.cells.length || 2); c++) tr.insertCell(-1).textContent = "Cell";
+};
+window.addTableCol = () => {
+  const t = getActiveTable(); if (!t) return alert("Click inside a table first.");
+  for (let r = 0; r < t.rows.length; r++) {
+    const cell = document.createElement(r === 0 ? "th" : "td");
+    cell.textContent = r === 0 ? "Header" : "Cell"; t.rows[r].appendChild(cell);
+  }
+};
 window.insertGrid = () => {
   const cells = Math.max(1, parseInt(prompt("Cells:", "3"), 10) || 3);
   let html = `<div class="wiki-grid">`;
   for (let i = 0; i < cells; i++) html += `<div class="wiki-grid-cell"><p>Cell ${i+1}</p></div>`;
   window.fmt("insertHTML", html + `</div><p></p>`);
+};
+function getActiveGrid() {
+  const sel = window.getSelection(); if (!sel.rangeCount) return null;
+  let n = sel.anchorNode;
+  while (n && n.id !== "ve-editor") { if (n.classList?.contains("wiki-grid")) return n; n = n.parentNode; }
+  return null;
+}
+window.addGridCell = () => {
+  const g = getActiveGrid(); if (!g) return alert("Click inside a Grid first.");
+  const c = document.createElement("div"); c.className = "wiki-grid-cell"; c.innerHTML = "<p>New cell</p>"; g.appendChild(c);
+};
+
+/* Always-On Translator */
+window.translateText = async () => {
+  const text = document.getElementById("tr-src").value.trim(); if (!text) return;
+  const out = document.getElementById("tr-out"); out.value = "Translating...";
+  try {
+    const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=ru|en`);
+    const data = await res.json();
+    out.value = data?.responseData?.translatedText || "Translation failed.";
+  } catch { out.value = "Network error while translating."; }
+};
+window.insertTranslation = () => {
+  const out = document.getElementById("tr-out").value.trim();
+  if (!out || out === "Translating...") return;
+  window.fmt("insertHTML", `<p>${out}</p>`);
 };
 </script>
 </body>
