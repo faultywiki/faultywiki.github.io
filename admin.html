@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Faulty Wiki — Admin</title>
-  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/favicon.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Source+Sans+3:wght@400;600;700;900&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #f6f6f6; --surface: #ffffff; --panel: #eaecf0;
@@ -32,9 +34,16 @@
       padding: 0 20px; z-index: 60;
     }
     .brand {
-      font-size: 1.15rem; font-weight: 900; color: var(--text);
-      text-decoration: none; text-transform: uppercase; letter-spacing: 0.4px;
+      font-family: 'Cinzel', Georgia, serif; font-size: 1.15rem; font-weight: 700;
+      color: var(--text); text-decoration: none; text-transform: uppercase; letter-spacing: 0.6px;
+      display: inline-flex; align-items: center; gap: 8px;
     }
+    .brand-logo { width: 26px; height: 26px; object-fit: contain; border-radius: 4px; flex-shrink: 0; }
+    .brand-logo.for-dark { display: none; }
+    .brand-logo.for-light { display: block; }
+    body.dark .brand-logo.for-light { display: none; }
+    body.dark .brand-logo.for-dark { display: block; }
+
     .topbar-right { display: flex; align-items: center; gap: 8px; }
     .btn {
       background: var(--btn-bg); color: var(--text); border: 1px solid var(--border);
@@ -61,7 +70,6 @@
       border: 1px solid var(--border); font-family: inherit; font-size: 0.95rem;
     }
 
-    /* Tabs */
     .admin-tabs {
       display: flex; gap: 6px; border-bottom: 2px solid var(--border);
       margin-bottom: 20px; flex-wrap: wrap;
@@ -101,7 +109,6 @@
     .pill-warn { background: var(--warn); }
     .pill-info { background: var(--info); }
 
-    /* Editor */
     .editor-meta { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
     .editor-meta input, .editor-meta select {
       background: var(--surface); color: var(--text); border: 1px solid var(--border);
@@ -147,7 +154,6 @@
     .content th, .content td { border: 1px solid var(--border); padding: 7px 11px; text-align: left; vertical-align: top; }
     .content th { background: var(--panel); font-weight: 700; }
 
-    /* Always-on Translator */
     .translator-box {
       margin-top: 14px; padding: 12px; background: var(--bg);
       border: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px;
@@ -186,7 +192,11 @@
 <body>
 
 <header class="topbar">
-  <a class="brand" href="/">Faulty Wiki — Admin</a>
+  <a class="brand" href="/">
+    <img src="/logo-light.jpg" alt="Faulty Wiki" class="brand-logo for-light">
+    <img src="/logo-dark.jpg" alt="Faulty Wiki" class="brand-logo for-dark">
+    <span>Faulty Wiki — Admin</span>
+  </a>
   <div class="topbar-right">
     <button class="btn" id="gh-btn" style="display:none;" onclick="openGhModal()">GitHub API</button>
     <button class="btn" id="logout-btn" style="display:none;" onclick="doLogout()">Sign Out</button>
@@ -205,7 +215,6 @@
   </div>
 
   <div id="admin-panel" style="display:none;">
-    <!-- 3 Tabs -->
     <div class="admin-tabs">
       <button class="tab-btn active" data-tab="requests" onclick="switchTab('requests')">
         Заявки <span class="tab-badge" id="pending-count">0</span>
@@ -218,7 +227,6 @@
       </button>
     </div>
 
-    <!-- TAB 1: Pending Requests -->
     <section class="tab-pane active" id="tab-requests">
       <div class="status-header">
         <h2 style="margin:0;">Входящие заявки</h2>
@@ -239,7 +247,6 @@
       </table>
     </section>
 
-    <!-- TAB 2: All Existing Pages (Alphabetical) -->
     <section class="tab-pane" id="tab-pages">
       <div class="status-header">
         <h2 style="margin:0;">Все страницы вики (A–Z)</h2>
@@ -269,10 +276,9 @@
       </table>
     </section>
 
-    <!-- TAB 3: Full Editor with Always-On Translator & Direct Publish -->
     <section class="tab-pane" id="tab-editor">
       <div class="editor-meta">
-        <input type="text" id="edit-path" placeholder="Path (e.g. fruitforager/fruits)" style="width:220px;" />
+        <input type="text" id="edit-path" placeholder="Path (e.g. home or fruitforager/fruits)" style="width:240px;" />
         <input type="text" id="edit-title" placeholder="Page Title" style="flex:1; min-width:160px;" />
         <select id="edit-game">
           <option value="all">General</option>
@@ -280,6 +286,7 @@
           <option value="fatalfloors">Fatal Floors</option>
           <option value="voxelia">Voxelia</option>
         </select>
+        <button class="btn" type="button" onclick="loadIntoEditor('home')">Edit Home</button>
         <button class="btn" type="button" onclick="openNewPageModal()">+ New Page</button>
         <button class="btn" type="button" onclick="triggerImportPageJSON()">Import Page JSON</button>
       </div>
@@ -311,7 +318,6 @@
 
       <div id="ve-editor" class="content" contenteditable="true"></div>
 
-      <!-- Always-On Translator -->
       <div class="translator-box">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <strong style="font-size:0.9rem;">Переводчик (Russian → English)</strong>
@@ -423,13 +429,11 @@ function getInitialPageParam() {
   return null;
 }
 
-/* Tabs */
 window.switchTab = (tabName) => {
   document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
   document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === `tab-${tabName}`));
 };
 
-/* Theme */
 function applyTheme(dark) {
   document.body.classList.toggle("dark", dark);
   document.getElementById("theme-btn").textContent = dark ? "Light" : "Dark";
@@ -441,7 +445,6 @@ window.toggleTheme = () => {
 };
 applyTheme(localStorage.getItem("faulty_wiki_theme") === "dark");
 
-/* Track selected image / button in editor */
 document.addEventListener("click", (e) => {
   const ve = document.getElementById("ve-editor");
   if (!ve || !ve.contains(e.target)) return;
@@ -454,7 +457,6 @@ document.addEventListener("click", (e) => {
   }
 });
 
-/* Auth */
 onAuthStateChanged(auth, (user) => {
   const loggedIn = !!user;
   document.getElementById("login-screen").style.display = loggedIn ? "none" : "flex";
@@ -494,7 +496,6 @@ window.doLogin = async () => {
 };
 window.doLogout = () => signOut(auth);
 
-/* Render TAB 1: Pending Requests */
 function renderPendingTable() {
   const tbody = document.getElementById("pending-tbody");
   const entries = Object.entries(pending);
@@ -522,7 +523,6 @@ function renderPendingTable() {
   }).join("");
 }
 
-/* Render TAB 2: All Pages (Alphabetical A-Z) */
 function renderPagesTable() {
   const tbody = document.getElementById("pages-tbody");
   const sortedPaths = Object.keys(pages).sort((a, b) => a.localeCompare(b));
@@ -562,10 +562,9 @@ function renderPagesTable() {
   }).join("");
 }
 
-/* Load into Editor & switch tab */
 window.loadIntoEditor = (path) => {
   activePendingId = null;
-  const p = pages[path] || { game: "all", title: path, content: "<p></p>" };
+  const p = pages[path] || { game: path === "home" ? "all" : "all", title: path === "home" ? "Faulty Wiki" : path, content: "<p></p>" };
   document.getElementById("edit-path").value = path;
   document.getElementById("edit-title").value = p.title || path;
   document.getElementById("edit-game").value = p.game || "all";
@@ -591,7 +590,6 @@ window.rejectPending = async (id) => {
   document.getElementById("editor-status").textContent = "Submission rejected.";
 };
 
-/* Import / Export JSON */
 window.triggerImportAllJSON = () => document.getElementById("all-json-input").click();
 window.handleImportAllJSON = (event) => {
   const file = event.target.files?.[0]; if (!file) return;
@@ -661,7 +659,6 @@ window.handleImportPageJSON = (event) => {
   event.target.value = "";
 };
 
-/* GitHub API Status, Publish & Delete */
 window.checkGitHubHtmlStatus = async () => {
   const { owner, repo, branch, token } = getGhConfig();
   const status = document.getElementById("editor-status");
@@ -746,7 +743,9 @@ function generateStaticHTML(path, data) {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${data.title} — Faulty Wiki</title>
-  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/favicon.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Source+Sans+3:wght@400;600;700;900&display=swap" rel="stylesheet">
   <style>
     :root { --bg:#f6f6f6; --surface:#fff; --panel:#eaecf0; --border:#c8ccd1; --border-light:#e0e2e6; --text:#202122; --muted:#54595d; --link:#0645ad; --btn-bg:#f8f9fa; --btn-active:#e2e4e8; --accent-dark:#2c2f33; }
     body.dark { --bg:#141517; --surface:#1e2023; --panel:#272a2f; --border:#3a3f46; --border-light:#2e3238; --text:#e6e8ec; --muted:#9aa0a6; --link:#7ab3ff; --btn-bg:#272a2f; --btn-active:#343840; --accent-dark:#e6e8ec; }
@@ -755,7 +754,12 @@ function generateStaticHTML(path, data) {
     header.topbar { position:fixed; top:0; left:0; right:0; height:54px; background:var(--surface); border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; padding:0 20px; z-index:60; }
     .topbar-left { display:flex; align-items:center; gap:20px; }
     .brand-menu-wrap { position:relative; display:inline-flex; align-items:center; }
-    .brand-btn { background:none; border:none; padding:4px 6px; font-family:inherit; font-size:1.35rem; font-weight:900; color:var(--text); text-transform:uppercase; cursor:pointer; }
+    .brand-btn { background:none; border:none; padding:4px 6px; font-family:'Cinzel',Georgia,serif; font-size:1.25rem; font-weight:700; color:var(--text); letter-spacing:0.8px; text-transform:uppercase; cursor:pointer; display:inline-flex; align-items:center; gap:8px; }
+    .brand-logo { width:28px; height:28px; object-fit:contain; border-radius:4px; flex-shrink:0; }
+    .brand-logo.for-dark { display:none; }
+    .brand-logo.for-light { display:block; }
+    body.dark .brand-logo.for-light { display:none; }
+    body.dark .brand-logo.for-dark { display:block; }
     .dropdown-menu { display:none; position:absolute; background:var(--surface); border:1px solid var(--border); min-width:185px; box-shadow:0 6px 18px rgba(0,0,0,.12); z-index:120; flex-direction:column; padding:4px 0; border-radius:4px; }
     .dropdown-menu.open { display:flex; }
     .dropdown-menu.top-drop { top:100%; left:0; margin-top:6px; }
@@ -784,7 +788,7 @@ function generateStaticHTML(path, data) {
     .content th, .content td { border:1px solid var(--border); padding:7px 11px; text-align:left; vertical-align:top; }
     .content th { background:var(--panel); }
     .mobile-bar { display:none; position:fixed; bottom:0; left:0; right:0; height:64px; background:var(--surface); border-top:1px solid var(--border); padding:6px 16px; align-items:center; justify-content:space-between; z-index:60; }
-    .mobile-brand-btn { background:none; border:none; display:flex; flex-direction:column; text-align:left; line-height:.95; font-weight:900; font-size:1.12rem; color:var(--text); text-transform:uppercase; font-family:inherit; }
+    .mobile-brand-btn { background:none; border:none; display:flex; flex-direction:row; align-items:center; gap:8px; text-align:left; line-height:.95; font-weight:700; font-size:1.05rem; font-family:'Cinzel',Georgia,serif; color:var(--text); text-transform:uppercase; }
     .mobile-games { display:flex; gap:12px; }
     .mobile-game-btn { width:44px; height:44px; border-radius:6px; background:var(--panel); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; padding:5px; }
     .mobile-game-btn img { width:100%; height:100%; object-fit:contain; }
@@ -795,7 +799,11 @@ function generateStaticHTML(path, data) {
   <header class="topbar">
     <div class="topbar-left">
       <div class="brand-menu-wrap">
-        <button class="brand-btn" onclick="toggleBrandMenu(event,'desktop-menu')">Faulty Wiki</button>
+        <button class="brand-btn" onclick="toggleBrandMenu(event,'desktop-menu')">
+          <img src="/logo-light.jpg" alt="Faulty Wiki" class="brand-logo for-light">
+          <img src="/logo-dark.jpg" alt="Faulty Wiki" class="brand-logo for-dark">
+          <span>Faulty Wiki</span>
+        </button>
         <div class="dropdown-menu top-drop" id="desktop-menu">
           <a class="dropdown-item" href="/">Main Page</a>
           <button class="dropdown-item" onclick="toggleTheme()"><span>Theme</span><span id="theme-label-desktop" style="color:var(--muted);font-size:.82rem;">Light</span></button>
@@ -816,7 +824,11 @@ function generateStaticHTML(path, data) {
   </main>
   <nav class="mobile-bar">
     <div class="brand-menu-wrap">
-      <button class="mobile-brand-btn" onclick="toggleBrandMenu(event,'mobile-menu')"><span>Faulty</span><span>Wiki</span></button>
+      <button class="mobile-brand-btn" onclick="toggleBrandMenu(event,'mobile-menu')">
+        <img src="/logo-light.jpg" alt="Faulty Wiki" class="brand-logo for-light">
+        <img src="/logo-dark.jpg" alt="Faulty Wiki" class="brand-logo for-dark">
+        <span style="display:flex; flex-direction:column;"><span>Faulty</span><span>Wiki</span></span>
+      </button>
       <div class="dropdown-menu bottom-drop" id="mobile-menu">
         <a class="dropdown-item" href="/">Main Page</a>
         <button class="dropdown-item" onclick="toggleTheme()"><span>Theme</span><span id="theme-label-mobile" style="color:var(--muted);font-size:.82rem;">Light</span></button>
@@ -870,7 +882,7 @@ window.publishOnlyHtml = async (path) => {
   try {
     const res = await pushHtmlToGitHub(path, data);
     if (res.skipped) {
-      status.textContent = path === "home" ? "Root index.html is protected." : "Set GitHub API token first.";
+      status.textContent = path === "home" ? "Root index.html is protected (updated live via Firebase)." : "Set GitHub API token first.";
       return;
     }
     renderPagesTable();
@@ -930,14 +942,13 @@ window.saveAndPublish = async () => {
     const gh = await pushHtmlToGitHub(path, data);
     renderPagesTable();
     status.textContent = gh.skipped
-      ? (path === "home" ? "Saved home to Firebase (root index.html kept intact)." : "Saved to Firebase (set GitHub API token to push HTML).")
+      ? (path === "home" ? "Home page saved! Changes are live on / (root index.html kept intact)." : "Saved to Firebase (set GitHub API token to push HTML).")
       : `Published ${gh.filePath} directly!`;
   } catch (e) {
     status.textContent = "Error: " + e.message;
   }
 };
 
-/* Modals */
 window.openGhModal = () => {
   const cfg = getGhConfig();
   document.getElementById("gh-owner").value = cfg.owner;
@@ -974,7 +985,6 @@ window.createNewPage = () => {
   window.switchTab("editor");
 };
 
-/* Full Editor Formatting Tools */
 window.fmt = (cmd, val = null) => { document.getElementById("ve-editor").focus(); document.execCommand(cmd, false, val); };
 window.fmtBlock = (tag) => { document.getElementById("ve-editor").focus(); document.execCommand("formatBlock", false, tag); };
 window.insertLink = () => { const url = prompt("Enter URL:", "/"); if (url) window.fmt("createLink", url); };
@@ -1080,7 +1090,6 @@ window.addGridCell = () => {
   const c = document.createElement("div"); c.className = "wiki-grid-cell"; c.innerHTML = "<p>New cell</p>"; g.appendChild(c);
 };
 
-/* Always-On Translator */
 window.translateText = async () => {
   const text = document.getElementById("tr-src").value.trim(); if (!text) return;
   const out = document.getElementById("tr-out"); out.value = "Translating...";
