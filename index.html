@@ -6,7 +6,7 @@
   <title>Faulty Wiki</title>
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/favicon.png" />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Source+Sans+3:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Source+Sans+3:wght@400;600;700;900&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #f6f6f6;
@@ -20,6 +20,8 @@
       --btn-bg: #f8f9fa;
       --btn-active: #e2e4e8;
       --accent-dark: #2c2f33;
+      --logo-size: 36px;
+      --logo-offset: -2px;
     }
 
     body.dark {
@@ -50,14 +52,16 @@
     .brand-menu-wrap { position: relative; display: inline-flex; align-items: center; }
     .brand-btn {
       background: none; border: none; padding: 4px 6px; margin: 0;
-      font-family: 'Cinzel', Georgia, serif; font-size: 1.25rem; font-weight: 700;
-      color: var(--text); letter-spacing: 0.8px; text-transform: uppercase; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'Linux Libertine', 'Lora', Georgia, serif; font-size: 1.3rem; font-weight: 700;
+      color: var(--text); letter-spacing: 0.3px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 10px; line-height: 1;
     }
     .brand-btn:hover { opacity: 0.8; }
 
     .brand-logo {
-      width: 28px; height: 28px; object-fit: contain; border-radius: 4px; flex-shrink: 0;
+      width: var(--logo-size, 36px); height: var(--logo-size, 36px);
+      object-fit: contain; border-radius: 4px; flex-shrink: 0;
+      transform: translateY(var(--logo-offset, -2px));
     }
     .brand-logo.for-dark { display: none; }
     .brand-logo.for-light { display: block; }
@@ -89,7 +93,7 @@
     .anim-item { opacity: 0; animation: fadeUp 0.36s ease forwards; }
 
     header.topbar {
-      position: fixed; top: 0; left: 0; right: 0; height: 54px;
+      position: fixed; top: 0; left: 0; right: 0; height: 58px;
       background: var(--surface); border-bottom: 1px solid var(--border);
       display: flex; align-items: center; justify-content: space-between;
       padding: 0 20px; z-index: 60;
@@ -118,7 +122,7 @@
     .btn:hover { background: var(--btn-active); }
 
     main {
-      max-width: 960px; margin: 72px auto 48px auto;
+      max-width: 960px; margin: 76px auto 48px auto;
       background: var(--surface); border: 1px solid var(--border-light);
       padding: 28px 36px; min-height: calc(100vh - 120px);
       transition: background 0.2s ease;
@@ -209,8 +213,7 @@
       background: none; border: none; padding: 2px 4px;
       display: flex; flex-direction: row; align-items: center; gap: 8px;
       text-align: left; line-height: 0.95; font-weight: 700; font-size: 1.05rem;
-      font-family: 'Cinzel', Georgia, serif; color: var(--text);
-      text-transform: uppercase; letter-spacing: 0.5px; cursor: pointer;
+      font-family: 'Linux Libertine', 'Lora', Georgia, serif; color: var(--text); cursor: pointer;
     }
     .mobile-games { display: flex; align-items: center; gap: 12px; }
     .mobile-game-btn {
@@ -349,6 +352,9 @@ window.toggleTheme = () => {
   window.closeMenus();
 };
 applyTheme(localStorage.getItem("faulty_wiki_theme") === "dark");
+
+document.documentElement.style.setProperty("--logo-size", (localStorage.getItem("fw_logo_size") || "36") + "px");
+document.documentElement.style.setProperty("--logo-offset", (localStorage.getItem("fw_logo_offset") || "-2") + "px");
 
 window.toggleBrandMenu = (e, menuId) => {
   e.stopPropagation();
