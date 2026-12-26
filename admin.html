@@ -7,7 +7,7 @@
   <title>Faulty Wiki — Admin</title>
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/favicon.png" />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Source+Sans+3:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Source+Sans+3:wght@400;600;700;900&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #f6f6f6; --surface: #ffffff; --panel: #eaecf0;
@@ -15,6 +15,7 @@
       --text: #202122; --muted: #54595d; --link: #0645ad;
       --btn-bg: #f8f9fa; --btn-active: #e2e4e8; --accent-dark: #2c2f33;
       --ok: #16a34a; --warn: #d97706; --info: #2563eb; --danger: #dc2626;
+      --logo-size: 36px; --logo-offset: -2px;
     }
     body.dark {
       --bg: #141517; --surface: #1e2023; --panel: #272a2f;
@@ -28,17 +29,21 @@
       background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.55;
     }
     header.topbar {
-      position: fixed; top: 0; left: 0; right: 0; height: 54px;
+      position: fixed; top: 0; left: 0; right: 0; height: 58px;
       background: var(--surface); border-bottom: 1px solid var(--border);
       display: flex; align-items: center; justify-content: space-between;
       padding: 0 20px; z-index: 60;
     }
     .brand {
-      font-family: 'Cinzel', Georgia, serif; font-size: 1.15rem; font-weight: 700;
-      color: var(--text); text-decoration: none; text-transform: uppercase; letter-spacing: 0.6px;
-      display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'Linux Libertine', 'Lora', Georgia, serif; font-size: 1.25rem; font-weight: 700;
+      color: var(--text); text-decoration: none; letter-spacing: 0.3px;
+      display: inline-flex; align-items: center; gap: 10px; line-height: 1;
     }
-    .brand-logo { width: 26px; height: 26px; object-fit: contain; border-radius: 4px; flex-shrink: 0; }
+    .brand-logo {
+      width: var(--logo-size, 36px); height: var(--logo-size, 36px);
+      object-fit: contain; border-radius: 4px; flex-shrink: 0;
+      transform: translateY(var(--logo-offset, -2px));
+    }
     .brand-logo.for-dark { display: none; }
     .brand-logo.for-light { display: block; }
     body.dark .brand-logo.for-light { display: none; }
@@ -57,7 +62,7 @@
     .btn-danger:hover { background: rgba(220,38,38,0.1); }
 
     main {
-      max-width: 1020px; margin: 72px auto 48px auto; background: var(--surface);
+      max-width: 1020px; margin: 76px auto 48px auto; background: var(--surface);
       border: 1px solid var(--border-light); padding: 24px 32px; min-height: calc(100vh - 120px);
     }
 
@@ -92,6 +97,15 @@
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
 
+    .logo-controls {
+      display: flex; gap: 18px; align-items: center; flex-wrap: wrap;
+      background: var(--bg); border: 1px solid var(--border);
+      padding: 10px 14px; margin-bottom: 14px; border-radius: 4px;
+    }
+    .logo-controls label {
+      display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 600;
+    }
+
     .status-header {
       display: flex; justify-content: space-between; align-items: center;
       gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
@@ -117,7 +131,7 @@
     .ve-toolbar {
       display: flex; flex-wrap: wrap; gap: 4px; background: var(--panel);
       border: 1px solid var(--border); border-bottom: none; padding: 7px;
-      position: sticky; top: 54px; z-index: 20;
+      position: sticky; top: 58px; z-index: 20;
     }
     .ve-toolbar button {
       background: var(--surface); color: var(--text); border: 1px solid var(--border);
@@ -258,6 +272,19 @@
           <button class="btn" onclick="openNewPageModal()">+ New Page</button>
         </div>
       </div>
+
+      <div class="logo-controls">
+        <label>
+          Размер иконки: <span id="logo-size-val">36px</span>
+          <input type="range" id="logo-size-slider" min="24" max="56" value="36" oninput="updateLogoPreview()" />
+        </label>
+        <label>
+          Высота (сдвиг): <span id="logo-offset-val">-2px</span>
+          <input type="range" id="logo-offset-slider" min="-8" max="8" value="-2" oninput="updateLogoPreview()" />
+        </label>
+        <small style="color:var(--muted);">Предпросмотр сразу в шапке. Нажми «Publish All HTML», чтобы применить на всех страницах.</small>
+      </div>
+
       <input type="file" id="all-json-input" accept=".json,application/json" style="display:none" onchange="handleImportAllJSON(event)" />
 
       <table class="status-table">
@@ -413,6 +440,27 @@ let activePendingId = null;
 let didAutoCheck = false;
 let selectedEl = null;
 
+function applyLogoVars(size, offset) {
+  document.documentElement.style.setProperty("--logo-size", size + "px");
+  document.documentElement.style.setProperty("--logo-offset", offset + "px");
+  const sEl = document.getElementById("logo-size-slider");
+  const oEl = document.getElementById("logo-offset-slider");
+  if (sEl) sEl.value = size;
+  if (oEl) oEl.value = offset;
+  const sv = document.getElementById("logo-size-val");
+  const ov = document.getElementById("logo-offset-val");
+  if (sv) sv.textContent = size + "px";
+  if (ov) ov.textContent = offset + "px";
+}
+window.updateLogoPreview = () => {
+  const size = document.getElementById("logo-size-slider").value;
+  const offset = document.getElementById("logo-offset-slider").value;
+  localStorage.setItem("fw_logo_size", size);
+  localStorage.setItem("fw_logo_offset", offset);
+  applyLogoVars(size, offset);
+};
+applyLogoVars(localStorage.getItem("fw_logo_size") || "36", localStorage.getItem("fw_logo_offset") || "-2");
+
 function getGhConfig() {
   return {
     owner: localStorage.getItem("fw_gh_owner") || DEFAULT_GH_OWNER,
@@ -564,7 +612,7 @@ function renderPagesTable() {
 
 window.loadIntoEditor = (path) => {
   activePendingId = null;
-  const p = pages[path] || { game: path === "home" ? "all" : "all", title: path === "home" ? "Faulty Wiki" : path, content: "<p></p>" };
+  const p = pages[path] || { game: "all", title: path === "home" ? "Faulty Wiki" : path, content: "<p></p>" };
   document.getElementById("edit-path").value = path;
   document.getElementById("edit-title").value = p.title || path;
   document.getElementById("edit-game").value = p.game || "all";
@@ -723,6 +771,8 @@ window.deleteCurrentPage = () => {
 };
 
 function generateStaticHTML(path, data) {
+  const logoSize = localStorage.getItem("fw_logo_size") || "36";
+  const logoOffset = localStorage.getItem("fw_logo_offset") || "-2";
   const outContent = (data.content || "").replace(/href="#\/([^"]*)"/g, (_, p) => {
     const clean = p.replace(/\/+$/, "");
     return clean ? `href="/${clean}/"` : 'href="/"';
@@ -745,17 +795,17 @@ function generateStaticHTML(path, data) {
   <title>${data.title} — Faulty Wiki</title>
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/favicon.png" />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Source+Sans+3:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Source+Sans+3:wght@400;600;700;900&display=swap" rel="stylesheet">
   <style>
     :root { --bg:#f6f6f6; --surface:#fff; --panel:#eaecf0; --border:#c8ccd1; --border-light:#e0e2e6; --text:#202122; --muted:#54595d; --link:#0645ad; --btn-bg:#f8f9fa; --btn-active:#e2e4e8; --accent-dark:#2c2f33; }
     body.dark { --bg:#141517; --surface:#1e2023; --panel:#272a2f; --border:#3a3f46; --border-light:#2e3238; --text:#e6e8ec; --muted:#9aa0a6; --link:#7ab3ff; --btn-bg:#272a2f; --btn-active:#343840; --accent-dark:#e6e8ec; }
     * { box-sizing:border-box; }
     body { margin:0; font-family:'Source Sans 3',system-ui,sans-serif; background:var(--bg); color:var(--text); font-size:16px; line-height:1.55; transition:background .2s,color .2s; }
-    header.topbar { position:fixed; top:0; left:0; right:0; height:54px; background:var(--surface); border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; padding:0 20px; z-index:60; }
+    header.topbar { position:fixed; top:0; left:0; right:0; height:58px; background:var(--surface); border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; padding:0 20px; z-index:60; }
     .topbar-left { display:flex; align-items:center; gap:20px; }
     .brand-menu-wrap { position:relative; display:inline-flex; align-items:center; }
-    .brand-btn { background:none; border:none; padding:4px 6px; font-family:'Cinzel',Georgia,serif; font-size:1.25rem; font-weight:700; color:var(--text); letter-spacing:0.8px; text-transform:uppercase; cursor:pointer; display:inline-flex; align-items:center; gap:8px; }
-    .brand-logo { width:28px; height:28px; object-fit:contain; border-radius:4px; flex-shrink:0; }
+    .brand-btn { background:none; border:none; padding:4px 6px; font-family:'Linux Libertine','Lora',Georgia,serif; font-size:1.3rem; font-weight:700; color:var(--text); letter-spacing:0.3px; cursor:pointer; display:inline-flex; align-items:center; gap:10px; line-height:1; }
+    .brand-logo { width:${logoSize}px; height:${logoSize}px; object-fit:contain; border-radius:4px; flex-shrink:0; transform:translateY(${logoOffset}px); }
     .brand-logo.for-dark { display:none; }
     .brand-logo.for-light { display:block; }
     body.dark .brand-logo.for-light { display:none; }
@@ -772,7 +822,7 @@ function generateStaticHTML(path, data) {
     .game-link.active { border-color:var(--border); }
     .game-link img { width:18px; height:18px; object-fit:contain; }
     .btn { background:var(--btn-bg); color:var(--text); border:1px solid var(--border); border-radius:3px; padding:5px 12px; font-weight:600; font-size:.88rem; font-family:inherit; cursor:pointer; text-decoration:none; }
-    main { max-width:960px; margin:72px auto 48px auto; background:var(--surface); border:1px solid var(--border-light); padding:28px 36px; min-height:calc(100vh - 120px); }
+    main { max-width:960px; margin:76px auto 48px auto; background:var(--surface); border:1px solid var(--border-light); padding:28px 36px; min-height:calc(100vh - 120px); }
     .breadcrumbs { font-size:.85rem; color:var(--muted); margin-bottom:6px; }
     .breadcrumbs a { color:var(--muted); text-decoration:none; }
     h1.page-title { margin:0 0 14px 0; font-size:2rem; font-weight:700; border-bottom:1px solid var(--border); padding-bottom:6px; }
@@ -788,7 +838,7 @@ function generateStaticHTML(path, data) {
     .content th, .content td { border:1px solid var(--border); padding:7px 11px; text-align:left; vertical-align:top; }
     .content th { background:var(--panel); }
     .mobile-bar { display:none; position:fixed; bottom:0; left:0; right:0; height:64px; background:var(--surface); border-top:1px solid var(--border); padding:6px 16px; align-items:center; justify-content:space-between; z-index:60; }
-    .mobile-brand-btn { background:none; border:none; display:flex; flex-direction:row; align-items:center; gap:8px; text-align:left; line-height:.95; font-weight:700; font-size:1.05rem; font-family:'Cinzel',Georgia,serif; color:var(--text); text-transform:uppercase; }
+    .mobile-brand-btn { background:none; border:none; display:flex; flex-direction:row; align-items:center; gap:8px; text-align:left; line-height:.95; font-weight:700; font-size:1.05rem; font-family:'Linux Libertine','Lora',Georgia,serif; color:var(--text); }
     .mobile-games { display:flex; gap:12px; }
     .mobile-game-btn { width:44px; height:44px; border-radius:6px; background:var(--panel); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; padding:5px; }
     .mobile-game-btn img { width:100%; height:100%; object-fit:contain; }
